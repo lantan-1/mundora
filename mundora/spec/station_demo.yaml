@@ -1,0 +1,502 @@
+spec_version: '0.1'
+game:
+  title: 城际快线车站（垂直切片灰盒）
+  genre: third_person
+  target_fps: 60
+budget:
+  max_triangles: 3000000
+  max_draw_calls: 1500
+  max_dynamic_lights: 24
+player:
+  spawn:
+    position:
+    - -18
+    - 0
+    - 0
+    yaw_deg: 0
+  controller: third_person_default
+actors:
+- id: platform_floor
+  type: static_mesh
+  mesh: /Game/Meshes/SM_PlatformFloor
+  position:
+  - 0
+  - 0
+  - -0.1
+  scale:
+  - 60
+  - 12
+  - 0.2
+  triangles: 200
+  solid: true
+- id: track_bed
+  type: static_mesh
+  mesh: /Game/Meshes/SM_TrackBed
+  position:
+  - 0
+  - 9
+  - -1.2
+  scale:
+  - 60
+  - 6
+  - 0.2
+  triangles: 200
+  solid: true
+- id: platform_edge_wall
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Wall
+  position:
+  - 0
+  - -6
+  - 2
+  scale:
+  - 60
+  - 0.4
+  - 4
+  triangles: 100
+  solid: true
+- id: screen_door_01
+  type: interactable
+  mesh: /Game/Meshes/SM_ScreenDoor
+  position:
+  - -4
+  - 5.6
+  - 1.1
+  scale:
+  - 2
+  - 0.15
+  - 2.2
+  triangles: 800
+  solid: true
+  interaction:
+    action: slide_open
+    trigger: quest_step
+    quest_ref: board_train
+- id: screen_door_02
+  type: interactable
+  mesh: /Game/Meshes/SM_ScreenDoor
+  position:
+  - 4
+  - 5.6
+  - 1.1
+  scale:
+  - 2
+  - 0.15
+  - 2.2
+  triangles: 800
+  solid: true
+  interaction:
+    action: slide_open
+    trigger: quest_step
+    quest_ref: board_train
+- id: train_01
+  type: vehicle
+  mesh: /Game/Meshes/SM_Train8Car
+  position:
+  - -80
+  - 9
+  - 0
+  scale:
+  - 1
+  - 1
+  - 1
+  triangles: 480000
+  solid: true
+  vehicle:
+    kind: train
+    arrival_position:
+    - 0
+    - 9
+    - 0
+    arrival_seconds: 25
+    service:
+      last_seconds: 200
+      notices:
+      - kind: delay
+        at_seconds: 8
+        stop: 起点站
+        minutes: 5
+        # 单车延误：只作用于 1 号车（主车）。实际推迟运行图
+        # 秒数（示意时间压缩：广播报 5 分钟，主车时钟冻结
+        # 10 秒，随后 40 秒恢复窗口内压缩停站+区间提速追回
+        # 80%，残余延误 2 秒）；2/3 号车不吃同一延误，与主车
+        # 间隔由 41 秒压缩，触及防追尾硬下限（同向中心距
+        # >= 车长 92 + min_gap_m）后自动扣停疏解。
+        train_no: 1
+        delay_seconds: 10
+        recover_fraction: 0.8
+        recover_window_seconds: 40
+        duration_seconds: 40
+      - kind: headway
+        at_seconds: 70
+        stop: 中途站
+        minutes: 3
+        # 间隔通知真实改交路：投入车数 3 -> 4（备用 4 号车
+        # 自待发线投入），目标间隔 41 -> 30.5 秒（往返周期
+        # 122/4），各车时钟在 40 秒过渡窗口内平滑重排相位；
+        # 信息屏公告后才显示 4 号车班次与新间隔倒计时，
+        # 防追尾相位下限 26 秒仍成立（30.5 > 26）。
+        fleet_count: 4
+        headway_seconds: 30.5
+        transition_seconds: 40
+        duration_seconds: 40
+      - kind: last_train
+        at_seconds: 130
+        stop: 起点站
+        duration_seconds: 45
+    fleet:
+      count: 3
+      headway_seconds: 41
+      min_gap_m: 20
+      opposite_platform: true
+      transfer_bridge: true
+      accessible: true
+    stops:
+    - name: 起点站
+      position: [0, 9, 0]
+      dwell_seconds: 14
+    - name: 中途站
+      position: [170, 9, 0]
+      dwell_seconds: 10
+      travel_seconds: 18
+    - name: 终点站
+      position: [340, 9, 0]
+      dwell_seconds: 12
+      travel_seconds: 18
+- id: sign_board_01
+  type: static_mesh
+  mesh: /Game/Meshes/SM_SignBoard
+  position:
+  - 0
+  - 0
+  - 3.2
+  scale:
+  - 8
+  - 0.2
+  - 1
+  triangles: 300
+  solid: false
+- id: pillar_0
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Pillar
+  position:
+  - -24
+  - -4.5
+  - 2.5
+  scale:
+  - 0.8
+  - 0.8
+  - 5
+  triangles: 100
+  solid: true
+- id: pillar_1
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Pillar
+  position:
+  - -12
+  - -4.5
+  - 2.5
+  scale:
+  - 0.8
+  - 0.8
+  - 5
+  triangles: 100
+  solid: true
+- id: pillar_2
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Pillar
+  position:
+  - 0
+  - -4.5
+  - 2.5
+  scale:
+  - 0.8
+  - 0.8
+  - 5
+  triangles: 100
+  solid: true
+- id: pillar_3
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Pillar
+  position:
+  - 12
+  - -4.5
+  - 2.5
+  scale:
+  - 0.8
+  - 0.8
+  - 5
+  triangles: 100
+  solid: true
+- id: pillar_4
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Pillar
+  position:
+  - 24
+  - -4.5
+  - 2.5
+  scale:
+  - 0.8
+  - 0.8
+  - 5
+  triangles: 100
+  solid: true
+- id: roof_slab
+  type: static_mesh
+  mesh: /Game/Meshes/SM_Roof
+  position:
+  - 0
+  - 1
+  - 5.4
+  scale:
+  - 60
+  - 16
+  - 0.4
+  triangles: 100
+  solid: false
+- id: safety_line
+  type: prop
+  mesh: /Game/Meshes/SM_Line
+  position:
+  - 0
+  - 4.6
+  - 0.02
+  scale:
+  - 60
+  - 0.5
+  - 0.04
+  triangles: 20
+  solid: false
+- id: bench_01
+  type: prop
+  mesh: /Game/Meshes/SM_Bench
+  position:
+  - -8
+  - -3
+  - 0.45
+  scale:
+  - 3
+  - 0.7
+  - 0.9
+  triangles: 200
+  solid: true
+- id: bench_02
+  type: prop
+  mesh: /Game/Meshes/SM_Bench
+  position:
+  - 8
+  - -3
+  - 0.45
+  scale:
+  - 3
+  - 0.7
+  - 0.9
+  triangles: 200
+  solid: true
+- id: hanging_sign_01
+  type: prop
+  mesh: /Game/Meshes/SM_Sign
+  position:
+  - -12
+  - 2
+  - 3.6
+  scale:
+  - 4
+  - 0.15
+  - 0.8
+  triangles: 100
+  solid: false
+- id: hanging_sign_02
+  type: prop
+  mesh: /Game/Meshes/SM_Sign
+  position:
+  - 12
+  - 2
+  - 3.6
+  scale:
+  - 4
+  - 0.15
+  - 0.8
+  triangles: 100
+  solid: false
+lights:
+- id: sun_main
+  type: directional
+  intensity: 3.0
+  rotation:
+  - -45
+  - 30
+  - 0
+- id: platform_fill_01
+  type: point
+  position:
+  - -15
+  - 0
+  - 4.5
+  intensity: 800
+  dynamic: true
+- id: platform_fill_02
+  type: point
+  position:
+  - 15
+  - 0
+  - 4.5
+  intensity: 800
+  dynamic: true
+npcs:
+- id: passenger_a
+  archetype: commuter
+  trips:
+  - board_stop: 起点站
+    alight_stop: 中途站
+  - board_stop: 中途站
+    alight_stop: 起点站
+  spawn:
+  - -10
+  - 3
+  - 0
+  patrol:
+  - - -10
+    - 3
+    - 0
+  - - -4
+    - 4.5
+    - 0
+  - - -4
+    - 3
+    - 0
+- id: passenger_b
+  archetype: commuter
+  trips:
+  - board_stop: 起点站
+    alight_stop: 终点站
+  - board_stop: 终点站
+    alight_stop: 中途站
+  spawn:
+  - 12
+  - 2
+  - 0
+  patrol:
+  - - 12
+    - 2
+    - 0
+  - - 4
+    - 4.5
+    - 0
+  - - 4
+    - 2
+    - 0
+- id: staff_a
+  archetype: station_staff
+  spawn:
+  - 0
+  - -3
+  - 0
+  patrol:
+  - - 0
+    - -3
+    - 0
+  - - 0
+    - 4
+    - 0
+quests:
+- id: reach_platform
+  title: 到达站台
+  depends_on: []
+  objective:
+    kind: reach_zone
+    zone:
+    - 0
+    - 0
+    - 0
+    radius: 20
+- id: wait_train
+  title: 等待列车进站
+  depends_on:
+  - reach_platform
+  objective:
+    kind: vehicle_arrived
+    vehicle_ref: train_01
+- id: board_train
+  title: 上车
+  depends_on:
+  - wait_train
+  objective:
+    kind: enter_vehicle
+    vehicle_ref: train_01
+- id: ride_to_mid
+  title: 乘车途经中途站
+  depends_on:
+  - board_train
+  objective:
+    kind: ride_vehicle
+    vehicle_ref: train_01
+    stop: 中途站
+- id: ride_to_terminus
+  title: 乘车到达终点站
+  depends_on:
+  - ride_to_mid
+  objective:
+    kind: ride_vehicle
+    vehicle_ref: train_01
+    stop: 终点站
+- id: ride_return
+  title: 返程回到起点站
+  depends_on:
+  - ride_to_terminus
+  objective:
+    kind: ride_vehicle
+    vehicle_ref: train_01
+    stop: 起点站
+- id: alight_train
+  title: 在起点站下车
+  depends_on:
+  - ride_return
+  objective:
+    kind: exit_vehicle
+    vehicle_ref: train_01
+    stop: 起点站
+cutscene:
+  duration: 62
+  camera:
+  - time: 0
+    position: [-21, -2.5, 2.8]
+    look_at: [10, 4, 1.2]
+    fov_deg: 70
+  - time: 12
+    position: [-10, -3.5, 2.4]
+    look_at: [6, 6, 1.2]
+    fov_deg: 65
+  - time: 20
+    position: [-2, -2, 2.0]
+    look_at: [4, 7, 1.3]
+    fov_deg: 60
+  - time: 26
+    position: [1, 0.5, 1.8]
+    look_at: [4, 8, 1.3]
+    fov_deg: 58
+  - time: 30
+    position: [2.5, 2.5, 1.7]
+    look_at: [4, 9, 1.4]
+    fov_deg: 55
+  events:
+  - time: 18
+    kind: announcement
+    text: 列车即将进站，请站在安全线以内
+  - time: 25
+    kind: train_arrive
+  - time: 25.5
+    kind: doors_open
+  - time: 26
+    kind: announcement
+    text: 请先下后上，有序乘车
+  - time: 38
+    kind: announcement
+    text: 列车即将发车，请坐稳扶好
+  - time: 39
+    kind: doors_close
+  - time: 40
+    kind: train_depart
+  - time: 58
+    kind: announcement
+    text: 列车已到站，请携带好随身物品下车

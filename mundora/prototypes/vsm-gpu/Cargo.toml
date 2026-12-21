@@ -1,0 +1,8 @@
+[package]
+name = "vsm-gpu"
+version = "0.1.0"
+edition = "2021"
+description = "Shared virtual shadow maps with WGSL marking and sampling and a std-only CPU reference"
+license = "MIT OR Apache-2.0"
+
+[workspace]

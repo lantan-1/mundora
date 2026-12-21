@@ -1,0 +1,7 @@
+[package]
+name = "animation"
+version = "0.1.0"
+edition = "2021"
+description = "CPU reference for skeletal animation, pose blending and linear blend skinning"
+
+[workspace]

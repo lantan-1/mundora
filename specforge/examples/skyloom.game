@@ -1,0 +1,86 @@
+# 自带原创 GLB、OBJ 与 PNG，无需 UE 资源目录。
+spec 2
+title 织日庭
+chapter 青鸢归巢
+brief 补全双翼的星纹，唤醒机关神鸟
+seed 4359
+world meadow 57 0.22 -2.6
+sky dawn
+light -132 31 0.009 0.8
+weather 0.19
+density 0.53
+spawn 0 -14 0
+player 5.7 8 135 30
+camera 4.94 -2.1 55
+colors 62E9E4 A12329
+asset loom assets/sunweaver.glb
+texture jade assets/sunweaver.glb#0
+asset vase assets/spindle.obj
+texture kiln assets/spindle.png
+material enamel FFFFFF 0.39 0.34 0.08 jade
+material glaze FFFFFF 0.32 0.22 0 kiln
+material chalk D7BF94 0.78 0.03 0
+material brass C7934A 0.33 0.68 0
+material night 304656 0.65 0.21 0
+material fire F0AA42 0.36 0.16 1.65
+part bird loom enamel 0 0 =2.6 13.85 7.79 4.5 0 none
+track bird z pingpong cubic 0:0 1.44:0.48
+track bird.Crown yaw pingpong cubic 0:-8 1.44:9
+track bird.Crown pitch pingpong cubic 0:-7 0.72:5 1.44:-6
+track bird.Left roll pingpong cubic 0:-9 1.44:23
+track bird.Right roll pingpong cubic 0:9 1.44:-23
+track bird.LeftTip roll pingpong cubic 0:-15 0.56:-10 1.44:23
+track bird.RightTip roll pingpong cubic 0:15 0.56:10 1.44:-23
+track bird.Tail pitch pingpong cubic 0:15 1.44:-12
+part base disc night 0 0 -0.14 5.6 5.6 0.33 0 box
+part rim disc brass 0 0 0.135 5.4 5.4 0.1 0 none
+part center disc chalk 0 0 0.21 5 5 0.081 0 none
+part dial ring brass 0 4 =0.3 13 1.6 13 0 none
+part vase1 vase glaze -4 -6 0.49 1.44 1.44 2.25 4 round
+part vase2 vase glaze 4 -6 0.49 1.44 1.44 2.25 20 round
+part plinth1 disc chalk -4 -6 0 2.3 2.3 0.52 0 round
+part plinth2 disc chalk 4 -6 0 2.3 2.3 0.52 0 round
+part star1 obelisk night -8.7 0 -0.65 1.31 1.45 5.7 0 round
+part star2 obelisk night 8.7 0 -0.65 1.31 1.45 5.7 0 round
+part lamp1 lantern fire -2.35 -8 0 0.45 0.45 1.3 12 none
+part lamp2 lantern fire 2.35 -8 0 0.45 0.45 1.3 12 none
+part lamp3 brazier brass -3.4 9 0 1 1 1.43 0 none
+part lamp4 brazier brass 3.4 9 0 1 1 1.43 0 none
+part birch1 tree D25B42 -9.4 -6.4 -0.12 7 7 9.6 5 none
+part birch2 tree E79828 10 -6 0 6 6 10.3 -10 none
+part leaf1 tree D95F2B -15 6 -0.2 9 9 8.6 30 none
+part leaf2 tree DC8138 17 2 -0.2 9 9 9.3 0 none
+part shrine1 temple chalk -14.5 13 -0.2 11 9 11 24 none
+part shrine2 temple chalk 14.5 13 -0.2 11 9 11 -24 none
+part horizon spire chalk 31 28 -0.4 7 7 27 -8 none
+part horizon2 spire chalk -28 30 -0.4 8.5 8.5 32 12 none
+part portal arch chalk 0 19 -0.4 9.3 3.3 9.8 0 none
+part gate1 gate night 0 19 -0.8 6.6 1.1 7.1 0 gate
+path 3.8 0 -21 0 -9 0 0 0 11 0 24
+path 2.5 -12 0 -7 -1 -4 -3 0 -4 4 -3 7 -1 12 0
+scatter grass 0 1 14 190 0.72
+scatter pine 0 33 20 48 9
+scatter pine -26 9 12 32 8
+scatter pine 26 9 12 32 8
+scatter flower -3 -12 3.5 54 0.5
+scatter flower 3 -12 3.5 54 0.5
+scatter ruin 0 26 20 15 5
+node west relay -6.8 -0.8 1.65 西翼
+node east relay 6.8 -0.8 1.65 东翼
+node heart relay 0 -0.9 1.6 日心
+node end exit 0 22 1.7 天门
+dormant heart
+dormant end
+on start guide west
+on west guide east
+on east guide west
+on west+east enable heart
+on west+east guide heart
+on west+east say 织日者 双翼有了风，还差一颗心。
+on heart open gate1
+on heart checkpoint
+on heart enable end
+on heart guide end
+on heart say 青鸢 我曾把日光织成羽毛。今天，它属于你。
+on end+heart win
+route west east heart end

@@ -1,0 +1,146 @@
+# 第二章：双层门锁、受时间约束的折返路线与射击开关。
+spec 2
+title 穹海旅人
+chapter 落日沙城
+brief 日蚀前，找回三枚日轮
+seed 10022
+world desert 74 0.92 -3
+sky dusk
+light 15 12.2 0.0089 1.06
+density 0.43
+spawn 0 -46 0
+player 6.4 8.9 135 32
+reach 13
+camera 5.25 5.8 61
+limit 115
+colors 6EF7F2 15556A
+material limestone F1BD80 0.79 0.05 0
+material redstone A95733 0.88 0.12 0
+material midnight 263C4C 0.56 0.43 0
+material trim F4AC44 0.27 0.79 0
+material bannered 17727E 0.9 0 0
+material flame FF601C 0.5 0 1.7
+# 南侧大街和旧运河
+path 4.2 0 -50 0 -39 -2 -31 -12 -26 -22 -24 -26 -20 -26 -9 -26 -2 -19 4 -8 1 0 0
+path 3.4 0 0 13 -4 23 -1 28 5 28 15 15 21 1 17 0 26 0 36 0 46
+path 2.1 -21 2 -23 15 -14 22 0 17 18 21 23 15
+part palace temple limestone 0 51 -2 39 32 26 0 none
+part sunring ring trim 14 43 12 27 3 27 -5 none
+track sunring yaw pingpong cubic 0:-8 15:8
+part farwest temple redstone -46 30 -2 27 27 21 26 none
+part fareast temple redstone 48 31 -1.5 27 25 19 -32 none
+part eastspire obelisk limestone 29 25 -0.4 6 6 25 -18 none
+part westspire obelisk limestone -26 26 -0.6 5 5 22 3 none
+part arch1 arch limestone 0 -29 -0.8 13 3 12.5 0 none
+part arch_l ruin redstone -5.3 -29 -0.4 1.9 2.1 7 0 box
+part arch_r ruin redstone 5.3 -29 -0.4 1.9 2.1 7 0 box
+part cloth1 banner bannered -4.1 -30 -0.8 1.73 0.4 7.2 0 none
+part cloth2 banner bannered 2.55 -30 -0.8 1.73 0.4 7.2 0 none
+part flame1 brazier flame -3.9 -36 0 1.25 1.25 2.1 0 none
+part flame2 brazier flame 3.9 -36 0 1.25 1.25 2.1 0 none
+part plinth_l obelisk midnight -5.8 -40 -0.3 2.5 2.5 6 4 round
+part plinth_r obelisk midnight 5.8 -40 -0.3 2.5 2.5 6 -4 round
+part date_l palm 657937 -8 -41 0 5 4 9.3 0 none
+part date_r palm 60753B 7.5 -36 0 5 5 11 40 none
+part left_house house redstone -16 -37 -0.3 8 8 7 24 box
+part right_house house redstone 15 -34 -0.3 9 9 9 -14 box
+part court_l wall redstone -13.8 -13 -1.7 17 2.2 8 0 box
+part court_ll wall redstone -42 -13 -1.7 25 2.2 8 0 box
+part court_r wall redstone 25 -13 -1.7 61 2.2 8 0 box
+part westdoor gate midnight -26 -13 -1.8 7.1 1.1 8.3 0 gate
+part westarch arch limestone -26 -13 -0.5 11.6 2.8 12.3 0 none
+part westmark obelisk midnight -31 -21 -0.3 2.3 2.4 8.5 19 round
+part westtorch brazier flame -23 -18 0 1 1 1.8 0 none
+part shrine1 shrine limestone -33 -3 -0.3 3 3 7 20 box
+part rock1 rock redstone -18 -5 -0.9 9 7 4.4 13 round
+part col_a ruin limestone -12 4 -0.3 2.3 2.3 7.1 0 box
+part col_b ruin limestone -7 -5 -0.3 2.3 2.3 5.8 0 box
+part col_c ruin limestone 4 5 -0.3 3.2 3.2 12 0 box
+part col_d ruin limestone 14 2 -0.3 3 3 9 0 box
+part col_e ruin limestone 18 -8 -0.3 2.2 2.4 7 0 box
+part col_f ruin limestone 26 -6 -0.3 2.4 2.4 6 0 box
+part central arch redstone 0 0 -0.3 12 2.8 10.6 90 none
+part drum disc midnight 0 0 -0.19 6 6 0.31 0 box
+part mirror ring trim 23 6 1.8 6 1 6 0 none
+track mirror z pingpong cubic 0:0 2:0.7
+part gate_wall_l wall redstone -19 11 -2 87 2 7.1 0 box
+part gate_wall_r wall redstone 44 11 -2 25 2 7.1 0 box
+part eastdoor gate midnight 28 11 -1.8 7.1 1.2 8.3 0 gate
+part eastarch arch limestone 28 11 -0.6 10.4 3 11.8 0 none
+part altar shrine limestone 20 26 -0.5 4 4 6 0 box
+part roof temple redstone -22 24 -1.1 15 15 11 -18 box
+part obelisk1 obelisk midnight 6 30 -0.7 3.1 3.1 14 0 round
+part obelisk2 obelisk midnight -6 30 -0.7 3.1 3.1 14 0 round
+part brazier1 brazier flame -3 32 0 1.6 1.6 2.8 0 none
+part brazier2 brazier flame 3 32 0 1.6 1.6 2.8 0 none
+part terminus arch limestone 0 35 -0.9 11.6 2 11 0 none
+scatter palm -26 -28 18 28 8
+scatter palm 25 -24 16 25 9.3
+scatter palm -33 8 15 17 8
+scatter palm 34 14 15 22 9
+scatter obelisk -37 -5 19 11 10
+scatter obelisk 41 -5 13 12 11
+scatter rock -47 5 19 42 6.1
+scatter rock 50 5 19 46 6.5
+scatter house -32 -30 13 17 6
+scatter house 30 -29 14 19 5
+scatter ruin -11 7 7 6 3.4
+scatter rock -9 -45 5 23 1.4
+scatter rock 9 -43 5 19 1.6
+scatter grass -4 -43 2.8 43 0.34
+scatter grass 3.7 -39 3.6 73 0.43
+node entry relic 0 -34 1.5 赤日轮
+node west relay -22 -23 2.2 西行机关
+node pond heal -30 -9 1.4 清泉
+node brass relic -26 -2 1.65 黄日轮
+node lens crystal 10 -1 1.2 日蚀棱镜
+node east relic 28 4 1.6 青日轮
+node rest camp 26 16 2.3 日落营地
+node dune hazard -11 -0.7 2.02 燃烧砂
+node spark hazard 17 -4.7 1.81 燃烧砂
+node heat hazard 8 19 1.95 燃烧砂
+node fire hazard -2.1 26 1.75 燃烧砂
+enemy duneGuard warden -16 -21 222 4.5 18 18 砂卫
+enemy wing drone -15 1.8 144 3 14 20 沙鸢
+enemy wing2 drone 6 -7.4 144 2.8 17 16 沙鸢
+enemy runner warden 20 -1 274 4.4 19 16 护卫
+enemy staff warden 18 19 335 5.4 19 20 日暮剑士
+enemy eye drone -9 23 175 2.9 19 17 日暮之眼
+node end exit 0 36 2.1 沙城之门
+dormant west
+dormant brass
+dormant lens
+dormant east
+dormant rest
+dormant staff
+dormant eye
+dormant end
+on start guide entry
+on entry enable west
+on entry guide west
+on entry say 灯灵 金色指针会带路。向西拐，趁日轮还没熄灭。
+on west open westdoor
+on west enable brass
+on west guide brass
+on west message 西门已开
+on brass checkpoint
+on brass enable lens
+on brass guide lens
+on brass say 灯灵 蓝色棱镜在回廊另一头，对准它按 J 射击。
+on lens enable east
+on lens guide east
+on lens message 棱镜折射出了第三枚日轮
+on east open eastdoor
+on east enable rest
+on east guide rest
+on east+brass+entry say 灯灵 三轮归位。到了营地记得按 E 补满生命。
+on rest enable staff
+on rest enable eye
+on rest guide staff
+on rest message 消灭两名守卫，夺回沙城之门
+on staff guide eye
+on staff+eye enable end
+on staff+eye guide end
+on staff+eye say 灯灵 白色的城墙后面是旧王庭。雪一直没有停过。
+on entry+brass+east+lens+rest+staff+eye+end win
+route entry duneGuard west brass wing wing2 lens runner east rest staff eye end

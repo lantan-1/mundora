@@ -1,0 +1,9 @@
+spec 1
+title 星湾
+rules glide
+board
+S.*.E
+.###.
+..~..
+.*...
+end

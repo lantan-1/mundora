@@ -1,0 +1,33 @@
+# 本机资产验收专用。需传入 UE 源码目录，资产不随工具包分发。
+spec 2
+title 资产试验场
+chapter 骨骼与光照
+brief 观察骨骼摆动，走到终点
+seed 811
+world meadow 35 0 -3
+sky dawn
+density 0.45
+light -116 39 0.012 0.92
+spawn 0 -8 0
+camera 4.6 7 51
+asset rig ue/EngineMeshes/SkeletalCube.uasset
+asset orb ue/BasicShapes/Sphere.uasset
+asset block ue/BasicShapes/Cube.uasset
+texture checker ue/EngineResources/DefaultTexture.uasset
+material tile FFFFFF 0.58 0.1 0 checker
+material copper E78740 0.38 0.64 0
+part sample rig tile 0 1 0.26 2.7 2.7 4.2 0 none
+track sample.Bone02 yaw pingpong cubic 0:-55 2:55
+part ball orb tile -4.3 1 0.27 3.2 3.2 3.2 0 none
+part cube1 block copper 4.3 1 0.25 2.1 2.1 2.7 0 none
+track cube1 yaw loop linear 0:0 6:360
+part podium disc 455865 0 1 0 4.1 4.1 0.26 0 none
+part podiumB disc 455865 4.3 1 0 3.8 3.8 0.26 0 none
+part podiumC disc 455865 -4.3 1 0 3.8 3.8 0.26 0 none
+part mark arch DCC8A7 10 9 -0.5 6.4 1.6 7 0 none
+path 3.2 0 -10 0 -6 6 -4 10 3 10 12
+scatter pine -14 15 8 25 9
+scatter rock 14 21 8 17 4.5
+node end exit 10 10 1.8 终点
+on end win
+route end

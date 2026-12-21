@@ -1,0 +1,111 @@
+# 穹海旅人 · 第一章。所有路线都交给 60 Hz 玩家控制器回放。
+spec 2
+title 穹海旅人
+chapter 风望原
+brief 唤醒双塔，穿过封印之门
+seed 1071
+world meadow 61 1.18 -2.2
+sky day
+light -32 21 0.0095 0.91
+density 1.15
+spawn 0 -27 2
+player 5.8 8.3 125 28
+reach 14.5
+camera 4.72 5 58
+colors 58EAD5 C53221
+material chalk CAB895 0.76 0.05 0
+material basalt 505567 0.84 0.09 0
+material tarnish 8F7246 0.35 0.66 0
+material crimson AB271D 0.83 0.07 0
+material beacon FFBA52 0.42 0.15 1.7
+# 云上圆环与远方的城区
+part aureole ring tarnish 21 44 5 24 3.1 24 -12 none
+part westspire tower chalk -24 33 -1 8 8 26 -14 none
+part farspire spire chalk 28 43 -1.2 8 7 32 15 none
+part loft spire chalk 37 37 -0.6 3.4 4 17 0 none
+part windmill mill chalk -31 -2 -0.4 7.5 6 11 12 none
+part vault tower chalk -10 23 -0.5 5 4 14 30 none
+part tower_small tower chalk 18 29 -0.7 5 5 16 0 none
+scatter house -27 19 10 12 4.8
+scatter house 28 12 10 15 5.5
+scatter ruin -21 20 18 15 5.1
+scatter ruin 23 21 14 9 6
+scatter pine -30 7 24 49 8
+scatter pine 27 12 21 44 9
+scatter pine 3 35 21 28 10
+scatter rock 22 4 19 24 3
+scatter rock -22 -3 17 26 2.6
+scatter tree -24 18 16 7 7
+scatter tree 25 21 16 5 6
+# 通关路径与前景
+path 3.2 0 -34 0 -27 1.5 -22 1 -18 -1 -13 -1 -9 0 -4 0 1 1 5 0 11 0 19 2 27
+path 1.6 -1 -11 -6 -9 -10 -4 -8 2 0 5 7 4 10 0 9 -5 2 -10
+part horizon arch chalk 0 -4 -0.4 9.5 2.35 10 0 none
+part entry_l ruin chalk -4 -4 -0.4 1.92 2.1 5.4 0 box
+part entry_r ruin chalk 4 -4 -0.4 1.92 2.1 5.4 0 box
+part lefttree tree DD7820 -8 -17 -0.22 5 5 7.9 -5 none
+part righttree tree D78720 9.5 -10 -0.25 5 5 8 12 none
+part ridge_l rock basalt -8 -22 -0.54 8.1 4.2 3.3 -14 round
+part ridge_r rock basalt 9 -19 -0.7 8 5 2.8 -13 round
+part pine_l pine 28544A -7.6 -23.5 0.3 3 3 8 0 none
+part pine_r pine 284B3E 7 -18 0.52 3 3 6.5 0 none
+part stele1 ruin chalk -4.2 -16 -0.43 1.73 1.9 4.5 -10 box
+part stele2 ruin chalk 5.3 -13 -0.42 1.92 1.9 6.1 8 box
+part banner1 banner crimson -3.4 -16.9 -0.12 1.12 0.2 4.7 16 none
+part banner2 banner crimson 3.6 -13.8 0 1.28 0.2 5.7 -17 none
+part lantern1 lantern beacon -2.32 -21 -0.12 0.43 0.43 1.76 0 none
+part lantern2 lantern beacon 3.4 -19 -0.12 0.48 0.47 1.99 0 none
+part stone_r ruin basalt 5.8 -24 -0.9 1.45 1.8 3.3 23 box
+part stone_l obelisk chalk -3.7 -26 0 1.3 1.2 3.2 -8 box
+part side_l arch chalk -14 -1 -0.5 7 1.9 8.2 44 none
+part side_r arch chalk 14 3 -0.4 6 1.8 8.5 -52 none
+part stones_l obelisk basalt -11.8 -1 -0.5 1.7 1.7 5 2 round
+part stones_r obelisk basalt 12.5 1 -0.6 1.6 1.6 5.2 -17 round
+part gate_arch arch chalk 0 12 -0.7 11.8 2.5 12.4 0 none
+part gate_left wall chalk -10.5 12 -1.8 14 1.9 6.8 0 box
+part gate_right wall chalk 10.5 12 -1.8 14 1.9 6.8 0 box
+part lock gate basalt 0 12 -2 7.1 0.8 8.4 0 gate
+part beacon1 lantern beacon -2.7 9 0 1 1 2.2 0 none
+part beacon2 lantern beacon 2.7 9 0 1 1 2.2 0 none
+part banner3 banner crimson -3.82 10.6 0 1.6 1 7.4 6 none
+part banner4 banner crimson 2.42 10.5 0 1.6 1 7.4 -16 none
+part stone_plinth disc chalk 0 22 -0.32 6.4 6.4 0.55 12 box
+scatter flower -2.6 -24 3 156 0.43
+scatter flower 3.1 -24 2.5 169 0.46
+scatter grass -2.9 -26 3.8 210 0.45
+scatter grass 3 -25 4 187 0.4
+scatter rock 8 -29 3.2 9 1.6
+scatter rock -8 -27 4 14 1.4
+node first relic 1.35 -20.8 1.5 日轮碎片
+node west relay -9 -3 2.15 西侧信标
+node east relay 9 0 2.15 东侧信标
+node tonic heal 0 4 1.5 治疗泉
+node threshold zone 0 8 3.1 守门庭院
+enemy scout drone -5 -7 105 2.9 12 16 风巡者
+enemy watch drone 8 4 112 3.3 12 17 风巡者
+enemy titan warden 0 9 440 4.8 21 21 门卫
+dormant titan
+node finish exit 0 22 2.2 天穹之门
+dormant finish
+dormant west
+dormant east
+on start guide first
+on first enable west
+on first enable east
+on first guide west
+on first say 灯灵 这片原野的风已经停了三百年。把日轮送回去吧。
+on first message 靠近两侧的信标，按 E 激活
+on west guide east
+on east guide west
+on east+west checkpoint
+on east+west say 灯灵 红圈会在守卫出手前收拢。按 Q 闪避，贴身按住 K 挥剑。
+on east+west enable titan
+on east+west guide titan
+on east+west message 双塔共鸣，击退封印守卫
+on titan open lock
+on titan say 灯灵 听，风从门的那一边来了。下一站是落日沙城。
+on titan enable finish
+on titan guide finish
+on titan message 大门已经开启，进入金色光环
+on finish+first+west+east+titan win
+route first scout west watch east titan finish

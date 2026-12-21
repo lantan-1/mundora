@@ -1,0 +1,16 @@
+[package]
+name = "lumen-probes"
+version = "0.1.0"
+edition = "2021"
+description = "Lumen-style probe + signed-distance-field global illumination prototype (CPU reference implementation)"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "lumen_probes"
+path = "src/lib.rs"
+
+# Zero dependencies on purpose: this is a reference implementation meant to be
+# ported to compute shaders, so every operation is spelled out with std only.
+
+[profile.release]
+debug = false

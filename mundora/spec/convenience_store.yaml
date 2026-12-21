@@ -1,0 +1,1937 @@
+spec_version: '0.1'
+game:
+  title: 深夜便利店（冻结测试）
+  genre: third_person
+  target_fps: 60
+budget:
+  max_triangles: 3000000
+  max_draw_calls: 1500
+  max_dynamic_lights: 24
+player:
+  spawn:
+    position:
+    - 200.0
+    - -9
+    - 0
+    yaw_deg: 90
+  controller: third_person_default
+actors:
+- id: platform_floor
+  type: static_mesh
+  mesh: /Game/Meshes/SM_platform_floor
+  position:
+  - 200.0
+  - 0
+  - -0.1
+  scale:
+  - 16
+  - 12
+  - 0.2
+  triangles: 12
+  solid: true
+- id: roof_slab
+  type: static_mesh
+  mesh: /Game/Meshes/SM_roof_slab
+  position:
+  - 200.0
+  - 0
+  - 3.6
+  scale:
+  - 15
+  - 11
+  - 0.3
+  triangles: 12
+  solid: false
+- id: wall_back
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_back
+  position:
+  - 200.0
+  - 5
+  - 1.7
+  scale:
+  - 14
+  - 0.3
+  - 3.4
+  triangles: 12
+  solid: true
+- id: wall_left
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_left
+  position:
+  - 193.0
+  - 0
+  - 1.7
+  scale:
+  - 0.3
+  - 10
+  - 3.4
+  triangles: 12
+  solid: true
+- id: wall_right
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_right
+  position:
+  - 207.0
+  - 0
+  - 1.7
+  scale:
+  - 0.3
+  - 10
+  - 3.4
+  triangles: 12
+  solid: true
+- id: wall_front_l
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_front_l
+  position:
+  - 195.9
+  - -5
+  - 1.7
+  scale:
+  - 5.8
+  - 0.3
+  - 3.4
+  triangles: 12
+  solid: true
+- id: wall_front_r
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_front_r
+  position:
+  - 204.1
+  - -5
+  - 1.7
+  scale:
+  - 5.8
+  - 0.3
+  - 3.4
+  triangles: 12
+  solid: true
+- id: wall_front_top
+  type: static_mesh
+  mesh: /Game/Meshes/SM_wall_front_top
+  position:
+  - 200.0
+  - -5
+  - 3.0
+  scale:
+  - 2.4
+  - 0.3
+  - 1.2
+  triangles: 12
+  solid: false
+- id: auto_door_0
+  type: interactable
+  mesh: /Game/Meshes/SM_auto_door_0
+  position:
+  - 199.4
+  - -5
+  - 1.2
+  scale:
+  - 1.2
+  - 0.08
+  - 2.4
+  triangles: 24
+  solid: false
+  interaction:
+    action: slide_open
+    trigger: proximity
+    quest_ref: enter_store
+- id: auto_door_1
+  type: interactable
+  mesh: /Game/Meshes/SM_auto_door_1
+  position:
+  - 200.6
+  - -5
+  - 1.2
+  scale:
+  - 1.2
+  - 0.08
+  - 2.4
+  triangles: 24
+  solid: false
+  interaction:
+    action: slide_open
+    trigger: proximity
+    quest_ref: enter_store
+- id: sign_storefront
+  type: prop
+  mesh: /Game/Meshes/SM_sign_storefront
+  position:
+  - 200.0
+  - -5.3
+  - 3.1
+  scale:
+  - 6
+  - 0.15
+  - 0.9
+  triangles: 12
+  solid: false
+- id: sign_emergency_exit
+  type: prop
+  mesh: /Game/Meshes/SM_sign_emergency_exit
+  position:
+  - 200.0
+  - -4.8
+  - 2.7
+  scale:
+  - 1.2
+  - 0.1
+  - 0.35
+  triangles: 12
+  solid: false
+- id: shelf_0_frame
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_0_frame
+  position:
+  - 197.5
+  - -1.22
+  - 0.9
+  scale:
+  - 7
+  - 0.08
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_0_post_l
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_0_post_l
+  position:
+  - 194.05
+  - -1.5
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_0_post_r
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_0_post_r
+  position:
+  - 200.95
+  - -1.5
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_0_board_0
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_0_board_0
+  position:
+  - 197.5
+  - -1.5
+  - 0.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_snack_0_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_0
+  position:
+  - 194.4
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_1
+  position:
+  - 195.08
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_2
+  position:
+  - 195.76
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_3
+  position:
+  - 196.44
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_4
+  position:
+  - 197.12
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_5
+  position:
+  - 197.8
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_6
+  position:
+  - 198.48
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_7
+  position:
+  - 199.16
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_8
+  position:
+  - 199.84
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_0_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_0_9
+  position:
+  - 200.52
+  - -1.5
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_0_board_1
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_0_board_1
+  position:
+  - 197.5
+  - -1.5
+  - 0.95
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_snack_1_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_0
+  position:
+  - 194.4
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_1
+  position:
+  - 195.08
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_2
+  position:
+  - 195.76
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_3
+  position:
+  - 196.44
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_4
+  position:
+  - 197.12
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_5
+  position:
+  - 197.8
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_6
+  position:
+  - 198.48
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_7
+  position:
+  - 199.16
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_8
+  position:
+  - 199.84
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_1_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_1_9
+  position:
+  - 200.52
+  - -1.5
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_0_board_2
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_0_board_2
+  position:
+  - 197.5
+  - -1.5
+  - 1.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_snack_2_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_0
+  position:
+  - 194.4
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_1
+  position:
+  - 195.08
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_2
+  position:
+  - 195.76
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_3
+  position:
+  - 196.44
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_4
+  position:
+  - 197.12
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_5
+  position:
+  - 197.8
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_6
+  position:
+  - 198.48
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_7
+  position:
+  - 199.16
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_8
+  position:
+  - 199.84
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_snack_2_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_snack_2_9
+  position:
+  - 200.52
+  - -1.5
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_1_frame
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_1_frame
+  position:
+  - 197.5
+  - 1.08
+  - 0.9
+  scale:
+  - 7
+  - 0.08
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_1_post_l
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_1_post_l
+  position:
+  - 194.05
+  - 0.8
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_1_post_r
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_1_post_r
+  position:
+  - 200.95
+  - 0.8
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_1_board_0
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_1_board_0
+  position:
+  - 197.5
+  - 0.8
+  - 0.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_drink_0_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_0
+  position:
+  - 194.4
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_1
+  position:
+  - 195.08
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_2
+  position:
+  - 195.76
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_3
+  position:
+  - 196.44
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_4
+  position:
+  - 197.12
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_5
+  position:
+  - 197.8
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_6
+  position:
+  - 198.48
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_7
+  position:
+  - 199.16
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_8
+  position:
+  - 199.84
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_0_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_0_9
+  position:
+  - 200.52
+  - 0.8
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_1_board_1
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_1_board_1
+  position:
+  - 197.5
+  - 0.8
+  - 0.95
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_drink_1_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_0
+  position:
+  - 194.4
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_1
+  position:
+  - 195.08
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_2
+  position:
+  - 195.76
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_3
+  position:
+  - 196.44
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_4
+  position:
+  - 197.12
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_5
+  position:
+  - 197.8
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_6
+  position:
+  - 198.48
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_7
+  position:
+  - 199.16
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_8
+  position:
+  - 199.84
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_1_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_1_9
+  position:
+  - 200.52
+  - 0.8
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_1_board_2
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_1_board_2
+  position:
+  - 197.5
+  - 0.8
+  - 1.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_drink_2_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_0
+  position:
+  - 194.4
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_1
+  position:
+  - 195.08
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_2
+  position:
+  - 195.76
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_3
+  position:
+  - 196.44
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_4
+  position:
+  - 197.12
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_5
+  position:
+  - 197.8
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_6
+  position:
+  - 198.48
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_7
+  position:
+  - 199.16
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_8
+  position:
+  - 199.84
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_drink_2_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_drink_2_9
+  position:
+  - 200.52
+  - 0.8
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_2_frame
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_2_frame
+  position:
+  - 197.5
+  - 3.38
+  - 0.9
+  scale:
+  - 7
+  - 0.08
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_2_post_l
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_2_post_l
+  position:
+  - 194.05
+  - 3.1
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_2_post_r
+  type: static_mesh
+  mesh: /Game/Meshes/SM_shelf_2_post_r
+  position:
+  - 200.95
+  - 3.1
+  - 0.9
+  scale:
+  - 0.1
+  - 0.6
+  - 1.8
+  triangles: 12
+  solid: true
+- id: shelf_2_board_0
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_2_board_0
+  position:
+  - 197.5
+  - 3.1
+  - 0.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_daily_0_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_0
+  position:
+  - 194.4
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_1
+  position:
+  - 195.08
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_2
+  position:
+  - 195.76
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_3
+  position:
+  - 196.44
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_4
+  position:
+  - 197.12
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_5
+  position:
+  - 197.8
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_6
+  position:
+  - 198.48
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_7
+  position:
+  - 199.16
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_8
+  position:
+  - 199.84
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_0_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_0_9
+  position:
+  - 200.52
+  - 3.1
+  - 0.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_2_board_1
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_2_board_1
+  position:
+  - 197.5
+  - 3.1
+  - 0.95
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_daily_1_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_0
+  position:
+  - 194.4
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_1
+  position:
+  - 195.08
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_2
+  position:
+  - 195.76
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_3
+  position:
+  - 196.44
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_4
+  position:
+  - 197.12
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_5
+  position:
+  - 197.8
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_6
+  position:
+  - 198.48
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_7
+  position:
+  - 199.16
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_8
+  position:
+  - 199.84
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_1_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_1_9
+  position:
+  - 200.52
+  - 3.1
+  - 1.13
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: shelf_2_board_2
+  type: prop
+  mesh: /Game/Meshes/SM_shelf_2_board_2
+  position:
+  - 197.5
+  - 3.1
+  - 1.45
+  scale:
+  - 7
+  - 0.7
+  - 0.05
+  triangles: 12
+  solid: false
+- id: goods_daily_2_0
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_0
+  position:
+  - 194.4
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_1
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_1
+  position:
+  - 195.08
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_2
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_2
+  position:
+  - 195.76
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_3
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_3
+  position:
+  - 196.44
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_4
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_4
+  position:
+  - 197.12
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_5
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_5
+  position:
+  - 197.8
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_6
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_6
+  position:
+  - 198.48
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_7
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_7
+  position:
+  - 199.16
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_8
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_8
+  position:
+  - 199.84
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: goods_daily_2_9
+  type: prop
+  mesh: /Game/Meshes/SM_goods_daily_2_9
+  position:
+  - 200.52
+  - 3.1
+  - 1.63
+  scale:
+  - 0.4
+  - 0.4
+  - 0.32
+  triangles: 12
+  solid: false
+- id: freezer_row
+  type: static_mesh
+  mesh: /Game/Meshes/SM_freezer_row
+  position:
+  - 206.2
+  - 1.5
+  - 1.0
+  scale:
+  - 1.0
+  - 6
+  - 2.0
+  triangles: 12
+  solid: true
+- id: cold_door_0
+  type: interactable
+  mesh: /Game/Meshes/SM_cold_door_0
+  position:
+  - 205.65
+  - -0.4
+  - 1.0
+  scale:
+  - 0.08
+  - 1.1
+  - 1.7
+  triangles: 24
+  solid: false
+  interaction:
+    action: open
+    trigger: proximity
+- id: cold_door_1
+  type: interactable
+  mesh: /Game/Meshes/SM_cold_door_1
+  position:
+  - 205.65
+  - 0.9
+  - 1.0
+  scale:
+  - 0.08
+  - 1.1
+  - 1.7
+  triangles: 24
+  solid: false
+  interaction:
+    action: open
+    trigger: proximity
+- id: cold_door_2
+  type: interactable
+  mesh: /Game/Meshes/SM_cold_door_2
+  position:
+  - 205.65
+  - 2.2
+  - 1.0
+  scale:
+  - 0.08
+  - 1.1
+  - 1.7
+  triangles: 24
+  solid: false
+  interaction:
+    action: open
+    trigger: proximity
+- id: cold_door_3
+  type: interactable
+  mesh: /Game/Meshes/SM_cold_door_3
+  position:
+  - 205.65
+  - 3.5000000000000004
+  - 1.0
+  scale:
+  - 0.08
+  - 1.1
+  - 1.7
+  triangles: 24
+  solid: false
+  interaction:
+    action: open
+    trigger: proximity
+- id: checkout_counter
+  type: static_mesh
+  mesh: /Game/Meshes/SM_checkout_counter
+  position:
+  - 204.2
+  - -3.6
+  - 0.55
+  scale:
+  - 3.2
+  - 0.9
+  - 1.1
+  triangles: 12
+  solid: true
+- id: checkout_register
+  type: prop
+  mesh: /Game/Meshes/SM_checkout_register
+  position:
+  - 204.8
+  - -3.6
+  - 1.3
+  scale:
+  - 0.6
+  - 0.5
+  - 0.45
+  triangles: 12
+  solid: false
+- id: sign_checkout
+  type: prop
+  mesh: /Game/Meshes/SM_sign_checkout
+  position:
+  - 204.2
+  - -3.6
+  - 2.4
+  scale:
+  - 2.0
+  - 0.1
+  - 0.5
+  triangles: 12
+  solid: false
+- id: basket_stack
+  type: prop
+  mesh: /Game/Meshes/SM_basket_stack
+  position:
+  - 201.8
+  - -4.2
+  - 0.4
+  scale:
+  - 0.6
+  - 0.6
+  - 0.8
+  triangles: 12
+  solid: true
+- id: sign_ceiling_light_0
+  type: prop
+  mesh: /Game/Meshes/SM_sign_ceiling_light_0
+  position:
+  - 200.0
+  - -3
+  - 3.4
+  scale:
+  - 8
+  - 0.4
+  - 0.08
+  triangles: 12
+  solid: false
+- id: sign_ceiling_light_1
+  type: prop
+  mesh: /Game/Meshes/SM_sign_ceiling_light_1
+  position:
+  - 200.0
+  - 0
+  - 3.4
+  scale:
+  - 8
+  - 0.4
+  - 0.08
+  triangles: 12
+  solid: false
+- id: sign_ceiling_light_2
+  type: prop
+  mesh: /Game/Meshes/SM_sign_ceiling_light_2
+  position:
+  - 200.0
+  - 3
+  - 3.4
+  scale:
+  - 8
+  - 0.4
+  - 0.08
+  triangles: 12
+  solid: false
+- id: sign_emergency_lamp
+  type: prop
+  mesh: /Game/Meshes/SM_sign_emergency_lamp
+  position:
+  - 193.3
+  - 4.7
+  - 2.9
+  scale:
+  - 0.5
+  - 0.15
+  - 0.3
+  triangles: 12
+  solid: false
+- id: sign_emergency_lamp_2
+  type: prop
+  mesh: /Game/Meshes/SM_sign_emergency_lamp_2
+  position:
+  - 206.7
+  - -4.7
+  - 2.9
+  scale:
+  - 0.5
+  - 0.15
+  - 0.3
+  triangles: 12
+  solid: false
+lights:
+- id: store_main
+  type: point
+  position:
+  - 200.0
+  - 0
+  - 3.2
+  intensity: 900
+  dynamic: true
+- id: emergency_light
+  type: point
+  position:
+  - 193.5
+  - 4.5
+  - 2.9
+  intensity: 120
+  dynamic: true
+npcs:
+- id: customer_a
+  archetype: commuter
+  spawn:
+  - 196.0
+  - -2.6
+  - 0
+  patrol:
+  - - 196.0
+    - -2.6
+    - 0
+  - - 196.0
+    - 2.0
+    - 0
+  - - 202.0
+    - 2.0
+    - 0
+- id: customer_b
+  archetype: commuter
+  spawn:
+  - 203.0
+  - 3.8
+  - 0
+  patrol:
+  - - 203.0
+    - 3.8
+    - 0
+  - - 203.0
+    - -1.5
+    - 0
+- id: clerk
+  archetype: station_staff
+  spawn:
+  - 204.2
+  - -4.4
+  - 0
+  patrol:
+  - - 204.2
+    - -4.4
+    - 0
+  - - 205.2
+    - -4.4
+    - 0
+quests:
+- id: enter_store
+  title: 走进便利店
+  depends_on: []
+  objective:
+    kind: reach_zone
+    zone:
+    - 200.0
+    - -3.5
+    - 0
+    radius: 1.6
+- id: shop_goods
+  title: 到货架前选购商品
+  depends_on:
+  - enter_store
+  objective:
+    kind: reach_zone
+    zone:
+    - 197.5
+    - -0.35
+    - 0
+    radius: 1.4
+- id: checkout
+  title: 到收银台结账
+  depends_on:
+  - shop_goods
+  objective:
+    kind: reach_zone
+    zone:
+    - 204.2
+    - -2.4
+    - 0
+    radius: 1.3
+- id: leave_store
+  title: 离开便利店
+  depends_on:
+  - checkout
+  objective:
+    kind: reach_zone
+    zone:
+    - 200.0
+    - -8.5
+    - 0
+    radius: 1.8
+cutscene:
+  duration: 30
+  camera:
+  - time: 0
+    position:
+    - 200.0
+    - -13
+    - 3.2
+    look_at:
+    - 200.0
+    - -4
+    - 1.2
+    fov_deg: 65
+  - time: 10
+    position:
+    - 194.5
+    - -3.5
+    - 2.4
+    look_at:
+    - 202.0
+    - 1
+    - 1.0
+    fov_deg: 60
+  - time: 20
+    position:
+    - 205.5
+    - 3.5
+    - 2.6
+    look_at:
+    - 197.0
+    - -2
+    - 1.0
+    fov_deg: 60
+  - time: 30
+    position:
+    - 200.0
+    - -10
+    - 2.2
+    look_at:
+    - 200.0
+    - -5
+    - 1.4
+    fov_deg: 62
+  events:
+  - time: 2
+    kind: announcement
+    text: 欢迎光临，深夜便利店
+  - time: 14
+    kind: announcement
+    text: 停电了，应急灯已亮起，请不要慌张
+  - time: 22
+    kind: announcement
+    text: 请到收银台结账

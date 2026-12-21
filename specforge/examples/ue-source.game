@@ -1,0 +1,60 @@
+# 纯源验收。仅从指定 UE 根目录读取三个编辑器包，不复用旧游戏包。
+# 仅供本机测试。交付物中只保留本规格文本。
+spec 2
+title 双灯渡
+chapter 骨骼与材质槽
+brief 到双灯之间按 E，点亮北岸的石门
+seed 842
+world meadow 38 0 -3
+sky dusk
+density 0.22
+light -126 27 0.01 0.88
+spawn 0 -9 0
+camera 6.3 3.0 55
+asset beaconRig ue/EngineMeshes/SkeletalCube.uasset
+texture grid ue/EngineResources/DefaultTexture.uasset
+texture white ue/EngineResources/WhiteSquareTexture.uasset
+material jade 2BCEC4 0.38 0.18 0.20 grid
+material coral FF874C 0.35 0.27 0.30 white
+material lit FFDB78 0.21 0.12 0.52 white
+material base 243961 0.62 0.21 0
+material rim EAB860 0.32 0.72 0
+part west beaconRig base -3.6 0 =0.74 2.2 2.2 3.25 10 none
+slot west 0 jade
+track west.Bone02 yaw once cubic 0:0 0.45:-46 1.5:38
+part east beaconRig base 3.6 0 =0.74 2.2 2.2 3.25 -10 none
+slot east 0 coral
+track east.Bone02 yaw pingpong cubic 0:26 1.5:-26
+part plinthW disc base -3.6 0 =-0.18 3.7 3.7 0.74 0 round
+part rimW disc rim -3.6 0 =0.56 3.9 3.9 0.18 0 none
+part plinthE disc base 3.6 0 =-0.18 3.7 3.7 0.74 0 round
+part rimE disc rim 3.6 0 =0.56 3.9 3.9 0.18 0 none
+part footW disc rim -3.6 0 =0.08 3.78 3.78 0.08 0 none
+part footE disc rim 3.6 0 =0.08 3.78 3.78 0.08 0 none
+part markerW banner 2BAEA2 -6.7 3 0 1.1 1.1 5.4 12 none
+part markerE banner C96345 6.7 3 0 1.1 1.1 5.4 168 none
+part emberW brazier rim -4.9 7.7 0 1.1 1.1 1.65 0 none
+part emberE brazier rim 4.9 7.7 0 1.1 1.1 1.65 0 none
+part archway arch E7CDA3 0 9 -0.4 7 1.6 7.4 0 none
+part door gate base 0 9 -0.4 4.9 0.65 4.9 0 gate
+path 3.3 0 -12 0 0 0 9 0 15
+scatter pine -14 15 7 18 9
+scatter rock 15 19 8 12 2.8
+node lightup relay 0 -1.2 1.55 双灯
+timer glow 1.5
+node harbor exit 0 12.3 1.7 北岸
+dormant glow
+dormant harbor
+on start guide lightup
+on lightup play west
+on lightup paint west 0 lit
+on lightup sound 5
+on lightup enable glow
+on lightup task 看左灯翻转，等候石门开启
+on glow disable lightup
+on glow open door
+on glow enable harbor
+on glow guide harbor
+on glow task 穿过石门，抵达北岸
+on glow+harbor win
+route lightup glow harbor

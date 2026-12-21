@@ -1,0 +1,12 @@
+[package]
+name = "vsm-pages"
+version = "0.1.0"
+edition = "2021"
+description = "Virtual shadow map page-table prototype: virtual pages, physical pool with LRU eviction, demand marking, clipmap levels"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "vsm_pages"
+path = "src/lib.rs"
+
+[dependencies]

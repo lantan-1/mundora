@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data:">
+<title>SpecForge 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#082537;color:#fff9e7;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif}
+body{display:grid;place-items:center;user-select:none;touch-action:none;overflow:hidden}
+main{width:min(100vw,160vh);width:min(100vw,160dvh);aspect-ratio:1.6;position:relative;container-type:inline-size;isolation:isolate;overflow:hidden}
+canvas,.glaze{display:block;position:absolute;inset:0;width:100%;height:100%}
+.glaze{pointer-events:none;background:linear-gradient(#082334ad,transparent 16%,transparent 81%,#041e34d6),radial-gradient(ellipse at center,transparent 48%,#07253825)}
+header,footer{position:absolute;left:3.15%;right:3.15%;display:flex;align-items:center;justify-content:space-between}
+header{top:3.8%;align-items:flex-start}footer{bottom:3.8%}
+.brand{display:flex;align-items:center;gap:1.1cqw;filter:drop-shadow(0 2px 5px #082e3d66)}.brand svg{width:4cqw;height:4cqw}
+h1{font-family:KaiTi,"Microsoft YaHei",sans-serif;font-size:2.75cqw;letter-spacing:.32cqw;line-height:1.15;margin:0 0 .37cqw}
+small{display:block;font:700 .86cqw/1.4 "Segoe UI",sans-serif;letter-spacing:.27cqw;color:#ffe59a}
+.stats{display:flex;align-items:center;gap:1.6cqw;background:#0a293bd9;border:1px solid #e8f7f039;border-radius:3cqw;padding:.72cqw 1.78cqw;box-shadow:0 .45cqw 1cqw #06314126}
+.stats b{font:bold 1.76cqw/1.3 "Segoe UI",sans-serif;letter-spacing:.03cqw;font-variant-numeric:tabular-nums}
+.stats div{display:flex;align-items:center;gap:.6cqw}.stats span{font-size:1.08cqw;color:#c8e0df}
+.stats div+div{border-left:1px solid #d4ead945;padding-left:1.55cqw}.stats svg{width:1.6cqw;height:2.2cqw}
+button{font:600 1.17cqw "Microsoft YaHei",sans-serif;color:#f7f5e6;border:1px solid #ccece04c;border-radius:.92cqw;background:#082b3fda;padding:.68cqw 1cqw;cursor:pointer;transition:background .15s,transform .15s;display:inline-flex;align-items:center;justify-content:center;gap:.66cqw}
+button:hover,button:focus-visible{background:#205a68;outline:1px solid #eeeeaf}button:active{transform:scale(.94)}
+button em{font:600 .96cqw "Segoe UI",sans-serif;color:#d6e9e8;opacity:.83}
+nav{display:flex;gap:.63cqw;align-items:center}#arrows button{font:500 1.72cqw/1 "Segoe UI",sans-serif;width:3.41cqw;height:3.41cqw;padding:0}
+#tools button{height:3.41cqw}#tools button:first-child{color:#fee3a2;border-color:#fee3a295}
+#camera{position:absolute;top:47%;width:100%;display:flex;justify-content:space-between;padding:0 2.4%;pointer-events:none}
+#camera button{width:4.1cqw;height:4.1cqw;border-radius:50%;pointer-events:auto;gap:.2cqw;font:1.9cqw/1 "Segoe UI";padding:0}
+#msg{position:absolute;left:49%;bottom:5.55%;transform:translateX(-50%);white-space:nowrap;font-weight:500;letter-spacing:.09cqw;font-size:1.21cqw;text-shadow:0 1px 6px #071f39}
+#end{position:absolute;inset:0;display:grid;place-items:center;background:#0a253a9e;backdrop-filter:blur(4px)}#end[hidden]{display:none}
+article{text-align:center;padding:3.5cqw 5cqw;background:linear-gradient(145deg,#194857,#082437);border-radius:2cqw;border:1px solid #fff0af65;box-shadow:0 2cqw 6cqw #00131f55}
+h2{margin:1.1cqw 0;font-size:2.8cqw;letter-spacing:.3cqw}p{font-size:1.25cqw;margin:0 0 2.2cqw;color:#bde5df}
+article button{background:#ffda88;color:#122d3c;border:0;padding:.88cqw 2.7cqw}article button:hover,article button:focus-visible{background:#ffeaac}
+#mobile{display:none}
+@media(max-aspect-ratio:1/1){body{display:flex;flex-direction:column;justify-content:center;gap:3vh}main{width:100vw}#mobile{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(80vw,350px)}#mobile button{font-size:17px;min-height:45px;min-width:45px;border-radius:12px;background:#143f51}#mobile output{grid-column:1/-1;font-size:14px;text-align:center;padding:4px}main button{font-size:1.47cqw}article{transform:scale(1.65)}}
+</style></head>
+<body><main><canvas width="1280" height="800" aria-label="滑行解谜游戏三维场景"></canvas><div class="glaze"></div>
+<header><div class="brand"><svg viewBox="0 0 64 64" fill="none" stroke="#ffebac" stroke-linecap="round"><circle cx="32" cy="32" r="29" stroke-width="1.8"/><path d="M12 19Q32 23 52 19M16 29H48M22 21L19 47M42 21L45 47M32 22V29" stroke-width="3.8"/><path d="M13 47Q20 43 27 47T41 47T51 47" stroke-width="2.3"/><circle cx="32" cy="38" r="5" fill="#ffac55" stroke="none"/></svg><div><h1 id="title"></h1><small>TIDAL SHRINE</small></div></div>
+<div class="stats"><div><svg viewBox="0 0 24 30"><path fill="#ffa72a" stroke="#ffeaa2" d="M12 1L23 14 12 29 1 14Z"/><path fill="#fff4bb" d="M12 1V17L1 14Z"/><path fill="#ffd764" d="M12 1V17L23 14Z"/></svg><b id="gems">0</b><span id="total"></span></div><div><span>步数</span><b id="steps">0</b></div><div><span>最短</span><b id="best"></b></div></div></header>
+<div id="camera"><button data-key="7" aria-label="向左旋转视角">↶ <em>Q</em></button><button data-key="8" aria-label="向右旋转视角"><em>E</em> ↷</button></div>
+<footer><nav id="arrows"><button data-key="3" aria-label="向左">←</button><button data-key="0" aria-label="向上">↑</button><button data-key="2" aria-label="向下">↓</button><button data-key="1" aria-label="向右">→</button></nav>
+<nav id="tools"><button data-key="6">提示 <em>H</em></button><button data-key="4">撤销 <em>Z</em></button><button data-key="5">重来 <em>R</em></button></nav></footer>
+<div id="msg" role="status">正在载入三维场景…</div>
+<section hidden id="end"><article><small>SHRINE RESTORED</small><h2>潮灯已点亮</h2><p id="result"></p><button data-key="5">再玩一次</button></article></section></main>
+<div id="mobile"><output id="tip"></output><button data-key="7">↶</button><button data-key="0">↑</button><button data-key="8">↷</button><button data-key="3">←</button><button data-key="2">↓</button><button data-key="1">→</button><button data-key="6">提示</button><button data-key="4">撤销</button><button data-key="5">重来</button></div>
+<script>
+'use strict';
+const data='@@WORLD@@',code='@@WASM@@',meta=@@META@@;
+const el=id=>document.getElementById(id),screen3=document.querySelector('canvas'),ctx=screen3.getContext('2d',{alpha:false});
+const unpack=t=>Uint8Array.from(atob(t),ch=>ch.charCodeAt(0));
+const w=screen3.width,h=screen3.height;let api,prev=-1,last=0,down;
+document.title=meta.title+' · SpecForge 3D';el('title').textContent=meta.title;if(meta.title!=='潮生庭')document.querySelector('.brand small').textContent='SPECFORGE  3D';el('title').style.fontSize=Math.min(2.75,45/Array.from(meta.title).length)+'cqw';el('total').textContent='/ '+meta.stars;el('best').textContent=meta.best;
+const refresh=state=>{
+ if(prev===state)return;prev=state;
+ const n=state&65535,count=(state>>16)&15,note=(state>>20)&15,win=(state>>28)&1;
+ el('gems').textContent=count;el('steps').textContent=n;el('end').hidden=!win;
+ const label=note===1?'前方受阻，试试别的方向':note===2?'此处无法通关，按 Z 撤销':note>=3?'提示   '+['↑ 向上','→ 向右','↓ 向下','← 向左'][note-3]+'滑行':count===meta.stars?'晶石已集齐，停在红色鸟居下':'滑到尽头，集齐晶石后停在鸟居下';
+ el('msg').textContent=label;el('tip').textContent=label;
+ if(win){el('result').textContent='收集 '+count+' 枚晶石　·　'+n+' 步完成　·　最短 '+meta.best+' 步';}
+};
+function loop(now){
+ if(now-last>30||last===0){
+ const dt=last===0?0:Math.min(.09,(now-last)/1000);last=now;
+ const ptr=api.draw(dt);if(!ptr)throw new Error('frame');
+ ctx.putImageData(new ImageData(new Uint8ClampedArray(api.memory.buffer,ptr,w*h*4),w,h),0,0);refresh(api.status())
+ }
+ requestAnimationFrame(loop)
+}
+const key=k=>{if(api)api.action(k)};
+for(const b of document.querySelectorAll('button[data-key]'))b.addEventListener('click',()=>{key(Number(b.dataset.key));b.blur()});
+const keys={w:0,d:1,s:2,a:3,arrowup:0,arrowright:1,arrowdown:2,arrowleft:3,z:4,r:5,h:6,q:7,e:8,backspace:4};
+document.addEventListener('keydown',e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const k=/^Key[A-Z]$/.test(e.code)?e.code.slice(3).toLowerCase():e.key.toLowerCase();if(Object.hasOwn(keys,k)){e.preventDefault();key(keys[k])}});
+screen3.onpointerdown=e=>{down=[e.clientX,e.clientY];screen3.setPointerCapture(e.pointerId)};
+screen3.onpointercancel=()=>down=null;
+screen3.onpointerup=e=>{if(!down)return;const x=e.clientX-down[0],y=e.clientY-down[1];down=null;if(Math.hypot(x,y)>12)key(Math.abs(x)>Math.abs(y)?x>0?1:3:y>0?2:0)};
+(async()=>{const {instance}=await WebAssembly.instantiate(unpack(code),{});api=instance.exports;
+ const bytes=unpack(data),ptr=api.reserve(bytes.length);if(!ptr)throw new Error('reserve');
+ new Uint8Array(api.memory.buffer,ptr,bytes.length).set(bytes);if(!api.init(w,h))throw new Error('world');requestAnimationFrame(loop)
+})().catch(()=>{el('msg').textContent='无法启动，请使用支持 WebAssembly 的浏览器';});
+</script></body></html>

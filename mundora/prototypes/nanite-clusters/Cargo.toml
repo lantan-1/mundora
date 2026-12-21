@@ -1,0 +1,11 @@
+[package]
+name = "nanite-clusters"
+version = "0.1.0"
+edition = "2021"
+description = "Nanite-style cluster hierarchy builder prototype: cluster cutting, grouped simplification, error-driven LOD cut selection (std only)"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+
+[profile.release]
+debug = false

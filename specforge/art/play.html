@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>SpecForge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d162a;color:#fff3d3;font:16px "Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;touch-action:none}
+main{height:100vh;height:100dvh;display:grid;place-items:center}main>svg{display:block;width:min(100vw,160vh);height:auto;max-height:100dvh}
+[data-dir],#hint,#undo,#restart,#board{cursor:pointer} [data-dir]:hover rect,#hint:hover rect,#undo:hover rect,#restart:hover rect{stroke:#ffe1a0;stroke-width:2.8;fill:#3f4561}
+#pilot use,#board [id^="gem"] use{animation:bob 2.9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}#board [id^="gem"] use{animation-duration:2.1s}#gate.on{filter:drop-shadow(0 0 8px #85fff2)}
+@keyframes bob{50%{transform:translateY(-3px)}} @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#victory{position:fixed;inset:0;background:#0c192e9e;backdrop-filter:blur(5px);place-items:center;display:grid}#victory[hidden]{display:none}
+article{min-width:min(90vw,390px);text-align:center;padding:44px 42px;border:1px solid #ffe5aa66;border-radius:28px;background:linear-gradient(155deg,#313959,#15243d);box-shadow:0 26px 90px #09162f66}
+article small{color:#ffe29f;letter-spacing:6px;font-weight:600}h1{font-size:36px;letter-spacing:3px;margin:16px 0 4px}p{margin:12px 0 28px;color:#ced7e5}
+button{font:600 17px inherit;font-family:inherit;font-size:17px;padding:12px 38px;background:#fcdb97;border:none;color:#362e40;border-radius:12px;cursor:pointer}
+#phone{display:none}
+@media(max-aspect-ratio:4/5){main{display:flex;flex-direction:column;justify-content:center}main>svg{width:122vw;max-width:none;flex-shrink:0}#phone{display:flex;justify-content:center;gap:10px;margin-top:9vw}#phone button{color:#ffdfa2;background:#273752;padding:12px 18px;font-size:14px}#phone button:active{background:#40536c}}
+</style></head><body><main>@@SCENE@@<div id="phone"><button data-action="hint">提示</button><button data-action="undo">撤销</button><button data-action="restart">重来</button></div></main>
+<section hidden id="victory"><article><small>✦　RELAY COMPLETE　✦</small><h1>航线已点亮</h1><p id="result"></p><button id="again">再玩一次</button></article></section>
+<script>
+"use strict";
+const G=@@PLAN@@;
+const el=id=>document.getElementById(id), pilot=el('pilot'),msg=el('message'),hintText=msg.textContent, arrows=['↑','→','↓','←'];
+document.title=G.title+' · SpecForge';
+const point=n=>[(n%G.w)*96+48,Math.floor(n/G.w)*64+32],set=(x,y)=>pilot.setAttribute('transform','translate('+x+' '+y+')');
+let pos=G.start,bits=0,hist=[],busy=false,epoch=0;
+const won=()=>pos===G.exit&&bits===G.all;
+function refresh(){
+ let count=0;
+ G.stars.forEach((p,i)=>{const got=(bits&(1<<i))!==0;el('gem'+p).style.display=got?'none':'';if(got)count++});
+ el('picked').textContent=count;el('steps').textContent=hist.length;el('gate').classList.toggle('on',bits===G.all);
+ el('cursor').replaceChildren();
+ msg.textContent=bits===G.all?'星门已开启，滑到光环处停下':pos===G.exit?'还差 '+(G.stars.length-count)+' 枚晶石，继续探索':hintText;
+ el('victory').hidden=!won();
+ if(won()){el('result').textContent='用了 '+hist.length+' 步  ·  最短路线 '+G.solution.length+' 步';el('again').focus({preventScroll:true})}
+}
+function reset(undo=false){
+ epoch++;busy=false;
+ if(!undo){pos=G.start;bits=0;hist=[]}
+ else if(hist.length)[pos,bits]=hist.pop();
+ set(...point(pos));refresh();
+}
+function move(d){
+ if(busy||won())return;
+ const [to,mask]=G.moves[pos][d];if(to===pos){msg.textContent='前方受阻，换个方向试试';return}
+ hist.push([pos,bits]);let [x,y]=point(pos),[a,b]=point(to);pos=to;bits|=mask;
+ const e=++epoch;busy=true;el('cursor').replaceChildren();
+ const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:130+Math.hypot(a-x,b-y)*.39;
+ const start=performance.now();
+ function frame(now){if(epoch!==e)return;const t=duration?Math.min(1,Math.max(0,(now-start)/duration)):1;const k=t*t*(3-2*t);
+  set(x+(a-x)*k,y+(b-y)*k);if(t<1)requestAnimationFrame(frame);else{busy=false;refresh()}}
+ requestAnimationFrame(frame);
+}
+function tip(){
+ if(busy||won())return;
+ const d=G.hints[pos+bits*G.w*G.h];if(d<0){msg.textContent='这条路线已走不通，按 Z 撤销一步';return}
+ const p=G.moves[pos][d][0],[x,y]=point(p);
+ const ring=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+ for(const [k,v] of Object.entries({cx:x,cy:y,rx:36,ry:21,stroke:'#ffe7a5','stroke-width':3,fill:'none','stroke-dasharray':'6 4'}))ring.setAttribute(k,v);
+ el('cursor').replaceChildren(ring);msg.textContent='下一步　'+arrows[d]+'　向'+['上','右','下','左'][d]+'滑行';
+}
+const commands={hint:tip,undo:()=>reset(true),restart:()=>reset()};
+for(const [id,fn] of Object.entries(commands)){el(id).onclick=fn;document.querySelector('[data-action="'+id+'"]').onclick=fn}
+el('again').onclick=()=>reset();
+for(const b of document.querySelectorAll('[data-dir]'))b.onclick=()=>move(+b.dataset.dir);
+const keys={arrowup:0,w:0,arrowright:1,d:1,arrowdown:2,s:2,arrowleft:3,a:3};
+window.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.altKey||ev.metaKey||ev.repeat)return;
+ const k=ev.key.toLowerCase();
+ if(Object.hasOwn(keys,k)){ev.preventDefault();move(keys[k])}
+ else if(k==='r')reset();else if(k==='z'||k==='backspace'){ev.preventDefault();reset(true)}else if(k==='h')tip()
+});
+let down;
+const board=el('board');
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,[data-dir],#hint,#undo,#restart,#victory'))return;down=[e.clientX,e.clientY]});
+document.addEventListener('pointercancel',()=>down=null);
+document.addEventListener('pointerup',e=>{
+ if(!down)return;let dx=e.clientX-down[0],dy=e.clientY-down[1];down=null;
+ if(Math.hypot(dx,dy)<12){
+  if(!board.contains(e.target))return;
+  const local=new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse());
+  const [x,y]=point(pos);dx=(local.x-x)/96;dy=(local.y-y)/64;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<.5)return;
+ }
+ move(Math.abs(dx)>Math.abs(dy)?dx<0?3:1:dy<0?0:2)
+});
+refresh();
+</script></body></html>

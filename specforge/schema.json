@@ -1,0 +1,82 @@
+{
+  "name": "SpecForge",
+  "version": 1,
+  "encoding": "UTF-8",
+  "stdin": "-",
+  "grammar": [
+    "spec 1",
+    "title <1..20 个可见字符>",
+    "rules glide",
+    "board",
+    "<等宽地图行>",
+    "end"
+  ],
+  "outside_board_comment": "#",
+  "tiles": {
+    "S": "出生点，恰好一个",
+    "E": "星门，恰好一个",
+    "*": "晶石，1 到 6 枚",
+    ".": "通路",
+    "#": "挡块",
+    "~": "空洞，阻止移动"
+  },
+  "limits": {
+    "columns": [
+      3,
+      16
+    ],
+    "rows": [
+      2,
+      12
+    ],
+    "bytes": 32768
+  },
+  "rules": "沿一个方向滑行到边界、挡块或空洞前。收集途中所有晶石，拿齐后停在 E 才通关。",
+  "example": "spec 1\ntitle 初航\nrules glide\nboard\nS.*E\n.##.\nend\n",
+  "actions": "URDL",
+  "commands": [
+    "check",
+    "make",
+    "ue",
+    "probe",
+    "mesh",
+    "make3d"
+  ],
+  "error": {
+    "exit": 2,
+    "stream": "stderr",
+    "fields": [
+      "ok",
+      "code",
+      "line",
+      "message",
+      "fix"
+    ]
+  },
+  "success": {
+    "exit": 0,
+    "stream": "stdout"
+  },
+  "native_success": "ue_packaged 为 true 且包含 executable 字段才表示原生打包成功。",
+  "world3d": {
+    "command": "specforge make3d file.game new-directory UE-root",
+    "placement": "在 board 前添加可选 view 和 prop 指令，仅 check 和 make3d 识别",
+    "view": "view <yaw -38..38> <pitch 38..70>",
+    "prop": "prop <Cube|Sphere|Cylinder|Cone|Plane> x y z sizeX sizeY sizeZ yaw RRGGBB",
+    "limits": {
+      "views": 1,
+      "props": 128,
+      "position_each": [-40, 40],
+      "size_each": [0.01, 20],
+      "prop_yaw_degrees": [-360, 360],
+      "color": "6 位十六进制 RGB，不加 #"
+    },
+    "example": "spec 1\ntitle 初航\nrules glide\nview 17 46\nprop Cone -2.8 0 0 0.5 0.5 1.4 0 FFC744\nboard\nS.*E\n.##.\nend\n",
+    "units": "世界原点在棋盘中心，每格 1 米，+X 向右，+Y 向下，+Z 向上。prop 是可视道具，不修改碰撞。",
+    "source": "UE 5.9 原生 BasicShapes 文件和受支持的官方 Oodle 开发组件",
+    "targets": [
+      "rust-win64",
+      "rust-wasm"
+    ]
+  }
+}

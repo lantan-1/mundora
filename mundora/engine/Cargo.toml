@@ -1,0 +1,15 @@
+[package]
+name = "mundora"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bytemuck = "1.25.2"
+glam = "0.34.3"
+gltf-import = { path = "../prototypes/gltf-import" }
+mundora-wasm = { path = "../engine-wasm" }
+pollster = "1.0.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_yaml = "0.9.34"
+wgpu = "31.0.1"
+winit = "0.30.13"

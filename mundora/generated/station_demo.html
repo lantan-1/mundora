@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>城际快线车站（垂直切片灰盒）</title>
+<style>body{margin:0;overflow:hidden;background:#0b0e13;font-family:sans-serif}
+#hud{position:fixed;left:12px;top:12px;color:#fff;background:rgba(0,0,0,.45);
+padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.6;z-index:9}
+#hud b{color:#ffd166}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="hud"><b>城际快线车站（垂直切片灰盒）</b><br>点击画面锁定鼠标 · WASD 移动 · Shift 疾跑<br>
+<span id="quest">任务：到达站台</span></div>
+<script type="module">
+import * as THREE from 'three';
+const SPEC = {"spec_version": "0.1", "game": {"title": "城际快线车站（垂直切片灰盒）", "genre": "third_person", "target_fps": 60}, "budget": {"max_triangles": 3000000, "max_draw_calls": 1500, "max_dynamic_lights": 24}, "player": {"spawn": {"position": [-18, 0, 0], "yaw_deg": 0}, "controller": "third_person_default"}, "actors": [{"id": "platform_floor", "type": "static_mesh", "mesh": "/Game/Meshes/SM_PlatformFloor", "position": [0, 0, -0.1], "scale": [60, 12, 0.2], "triangles": 200, "solid": true}, {"id": "track_bed", "type": "static_mesh", "mesh": "/Game/Meshes/SM_TrackBed", "position": [0, 9, -1.2], "scale": [60, 6, 0.2], "triangles": 200, "solid": true}, {"id": "platform_edge_wall", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Wall", "position": [0, -6, 2], "scale": [60, 0.4, 4], "triangles": 100, "solid": true}, {"id": "screen_door_01", "type": "interactable", "mesh": "/Game/Meshes/SM_ScreenDoor", "position": [-4, 5.6, 1.1], "scale": [2, 0.15, 2.2], "triangles": 800, "solid": true, "interaction": {"action": "slide_open", "trigger": "quest_step", "quest_ref": "board_train"}}, {"id": "screen_door_02", "type": "interactable", "mesh": "/Game/Meshes/SM_ScreenDoor", "position": [4, 5.6, 1.1], "scale": [2, 0.15, 2.2], "triangles": 800, "solid": true, "interaction": {"action": "slide_open", "trigger": "quest_step", "quest_ref": "board_train"}}, {"id": "train_01", "type": "vehicle", "mesh": "/Game/Meshes/SM_Train8Car", "position": [-80, 9, 0], "scale": [1, 1, 1], "triangles": 480000, "solid": true, "vehicle": {"kind": "train", "arrival_position": [0, 9, 0], "arrival_seconds": 25}}, {"id": "sign_board_01", "type": "static_mesh", "mesh": "/Game/Meshes/SM_SignBoard", "position": [0, 0, 3.2], "scale": [8, 0.2, 1], "triangles": 300, "solid": false}], "lights": [{"id": "sun_main", "type": "directional", "intensity": 3.0, "rotation": [-45, 30, 0]}, {"id": "platform_fill_01", "type": "point", "position": [-15, 0, 4.5], "intensity": 800, "dynamic": true}, {"id": "platform_fill_02", "type": "point", "position": [15, 0, 4.5], "intensity": 800, "dynamic": true}], "npcs": [{"id": "passenger_a", "archetype": "commuter", "spawn": [-10, 3, 0], "patrol": [[-10, 3, 0], [-4, 4.5, 0], [-4, 3, 0]]}, {"id": "passenger_b", "archetype": "commuter", "spawn": [12, 2, 0], "patrol": [[12, 2, 0], [4, 4.5, 0], [4, 2, 0]]}, {"id": "staff_a", "archetype": "station_staff", "spawn": [0, -3, 0], "patrol": [[0, -3, 0], [0, 4, 0]]}], "quests": [{"id": "reach_platform", "title": "到达站台", "depends_on": [], "objective": {"kind": "reach_zone", "zone": [0, 0, 0], "radius": 20}}, {"id": "wait_train", "title": "等待列车进站", "depends_on": ["reach_platform"], "objective": {"kind": "vehicle_arrived", "vehicle_ref": "train_01"}}, {"id": "board_train", "title": "上车", "depends_on": ["wait_train"], "objective": {"kind": "enter_vehicle", "vehicle_ref": "train_01"}}]};
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87a5c4);
+scene.fog = new THREE.Fog(0x87a5c4, 60, 220);
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, .1, 500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+const COLORS = {static_mesh:0x9aa3ad, interactable:0x4cc9f0, vehicle:0xe63946, prop:0xffd166};
+const meshes = {};
+for (const a of SPEC.actors) {
+  const s = a.scale || [1,1,1];
+  const geo = new THREE.BoxGeometry(s[0], s[2], s[1]); // 规格 z 高 -> three y 高
+  const mat = new THREE.MeshStandardMaterial({color: COLORS[a.type] ?? 0xffffff,
+    roughness:.65, metalness:a.type==='vehicle'?.35:.05});
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(a.position[0], a.position[2], -a.position[1]);
+  m.castShadow = m.receiveShadow = true;
+  m.userData = a;
+  scene.add(m); meshes[a.id] = m;
+}
+// 列车车身补高（灰盒规格里 scale 为 1 时按真实列车尺寸画）
+const train = meshes['train_01'];
+if (train) { train.scale.set(90, 3.6, 3); train.position.y = 1.4; }
+
+for (const li of SPEC.lights) {
+  if (li.type === 'directional') {
+    const sun = new THREE.DirectionalLight(0xffffff, 2.6);
+    sun.position.set(40, 60, 25); sun.castShadow = true;
+    sun.shadow.camera.left=-50; sun.shadow.camera.right=50;
+    sun.shadow.camera.top=50; sun.shadow.camera.bottom=-50;
+    scene.add(sun);
+  } else if (li.type === 'point') {
+    const p = new THREE.PointLight(0xfff2d9, 60, 40);
+    p.position.set(li.position[0], li.position[2], -li.position[1]);
+    scene.add(p);
+  }
+}
+scene.add(new THREE.HemisphereLight(0xcfe5ff, 0x445044, .8));
+
+// NPC 胶囊
+const npcs = [];
+for (const n of SPEC.npcs) {
+  const m = new THREE.Mesh(new THREE.CapsuleGeometry(.32, 1.05, 4, 10),
+    new THREE.MeshStandardMaterial({color: n.archetype==='station_staff'?0x2a9d8f:0xf4a261}));
+  m.castShadow = true; scene.add(m);
+  npcs.push({mesh:m, patrol:n.patrol, t:Math.random(), seg:0});
+}
+
+// 玩家：第一人称漫游（灰盒验证用，正式版第三人称）
+const spawn = SPEC.player.spawn.position;
+camera.position.set(spawn[0], 1.7, -spawn[1]);
+let yaw = -Math.PI/2, pitch = 0; const keys = {};
+addEventListener('keydown', e => keys[e.code] = true);
+addEventListener('keyup', e => keys[e.code] = false);
+renderer.domElement.addEventListener('click', () => renderer.domElement.requestPointerLock());
+addEventListener('mousemove', e => {
+  if (document.pointerLockElement !== renderer.domElement) return;
+  yaw -= e.movementX * .0022; pitch -= e.movementY * .0022;
+  pitch = Math.max(-1.3, Math.min(1.3, pitch));
+});
+
+// 任务状态机：到达站台 -> 列车进站 -> 屏蔽门开
+const questEl = document.getElementById('quest');
+let stage = 0, trainT = 0;
+const doors = [meshes['screen_door_01'], meshes['screen_door_02']].filter(Boolean);
+const doorHome = doors.map(d => d.position.x);
+
+const clock = new THREE.Clock();
+function tick() {
+  requestAnimationFrame(tick);
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  const speed = (keys.ShiftLeft ? 11 : 5.5) * dt;
+  const f = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+  const r = new THREE.Vector3(-f.z, 0, f.x);
+  if (keys.KeyW) camera.position.addScaledVector(f, speed);
+  if (keys.KeyS) camera.position.addScaledVector(f, -speed);
+  if (keys.KeyD) camera.position.addScaledVector(r, speed);
+  if (keys.KeyA) camera.position.addScaledVector(r, -speed);
+  camera.position.y = 1.7;
+
+  for (const n of npcs) {
+    const pts = n.patrol; if (pts.length < 2) continue;
+    n.t += dt * .14;
+    const i = Math.floor(n.t) % pts.length, j = (i + 1) % pts.length;
+    const k = n.t - Math.floor(n.t);
+    const a = pts[i], b = pts[j];
+    n.mesh.position.set(a[0]+(b[0]-a[0])*k, .95, -(a[1]+(b[1]-a[1])*k));
+  }
+
+  if (stage === 0 && Math.abs(camera.position.x) < 20) {
+    stage = 1; questEl.textContent = '任务：等待列车进站…';
+  }
+  if (stage === 1 && train) {
+    trainT += dt / 9; // 灰盒加速：9 秒进站（规格 25 秒为正式节奏）
+    const k = Math.min(trainT, 1), ease = 1 - Math.pow(1-k, 3);
+    train.position.x = -80 + 80 * ease;
+    if (k >= 1) { stage = 2; questEl.textContent = '任务：屏蔽门开启，上车！'; }
+  }
+  if (stage === 2) doors.forEach((d, i) =>
+    d.position.x += ((doorHome[i] + (i ? 1.7 : -1.7)) - d.position.x) * dt * 2);
+
+  renderer.render(scene, camera);
+}
+tick();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script></body></html>

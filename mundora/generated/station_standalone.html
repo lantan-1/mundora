@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<title>城际快线车站（垂直切片灰盒）</title>
+<style>
+body{margin:0;overflow:hidden;background:#0b0e13;font-family:sans-serif}
+#hud{position:fixed;left:12px;top:12px;color:#fff;background:rgba(0,0,0,.5);
+padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.65;z-index:9}
+#hud b{color:#ffd166}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;
+border-radius:50%;background:rgba(255,255,255,.85);z-index:9}
+</style></head><body>
+<div id="hud"><b>城际快线车站（垂直切片灰盒）</b><br>点击画面锁定鼠标 · WASD 移动 · Shift 疾跑<br>
+<span id="quest">任务：到达站台</span></div>
+<div id="cross"></div>
+<canvas id="c"></canvas>
+<script>
+"use strict";
+/* LuluForge 独立引擎 v0.1 —— 自研 WebGL2 渲染内核，零第三方引擎依赖。
+   输入：游戏规格（内嵌 JSON）。输出：可玩游戏。不依赖 UE5/Blender。 */
+const SPEC = {"spec_version": "0.1", "game": {"title": "城际快线车站（垂直切片灰盒）", "genre": "third_person", "target_fps": 60}, "budget": {"max_triangles": 3000000, "max_draw_calls": 1500, "max_dynamic_lights": 24}, "player": {"spawn": {"position": [-18, 0, 0], "yaw_deg": 0}, "controller": "third_person_default"}, "actors": [{"id": "platform_floor", "type": "static_mesh", "mesh": "/Game/Meshes/SM_PlatformFloor", "position": [0, 0, -0.1], "scale": [60, 12, 0.2], "triangles": 200, "solid": true}, {"id": "track_bed", "type": "static_mesh", "mesh": "/Game/Meshes/SM_TrackBed", "position": [0, 9, -1.2], "scale": [60, 6, 0.2], "triangles": 200, "solid": true}, {"id": "platform_edge_wall", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Wall", "position": [0, -6, 2], "scale": [60, 0.4, 4], "triangles": 100, "solid": true}, {"id": "screen_door_01", "type": "interactable", "mesh": "/Game/Meshes/SM_ScreenDoor", "position": [-4, 5.6, 1.1], "scale": [2, 0.15, 2.2], "triangles": 800, "solid": true, "interaction": {"action": "slide_open", "trigger": "quest_step", "quest_ref": "board_train"}}, {"id": "screen_door_02", "type": "interactable", "mesh": "/Game/Meshes/SM_ScreenDoor", "position": [4, 5.6, 1.1], "scale": [2, 0.15, 2.2], "triangles": 800, "solid": true, "interaction": {"action": "slide_open", "trigger": "quest_step", "quest_ref": "board_train"}}, {"id": "train_01", "type": "vehicle", "mesh": "/Game/Meshes/SM_Train8Car", "position": [-80, 9, 0], "scale": [1, 1, 1], "triangles": 480000, "solid": true, "vehicle": {"kind": "train", "arrival_position": [0, 9, 0], "arrival_seconds": 25}}, {"id": "sign_board_01", "type": "static_mesh", "mesh": "/Game/Meshes/SM_SignBoard", "position": [0, 0, 3.2], "scale": [8, 0.2, 1], "triangles": 300, "solid": false}, {"id": "pillar_0", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Pillar", "position": [-24, -4.5, 2.5], "scale": [0.8, 0.8, 5], "triangles": 100, "solid": true}, {"id": "pillar_1", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Pillar", "position": [-12, -4.5, 2.5], "scale": [0.8, 0.8, 5], "triangles": 100, "solid": true}, {"id": "pillar_2", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Pillar", "position": [0, -4.5, 2.5], "scale": [0.8, 0.8, 5], "triangles": 100, "solid": true}, {"id": "pillar_3", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Pillar", "position": [12, -4.5, 2.5], "scale": [0.8, 0.8, 5], "triangles": 100, "solid": true}, {"id": "pillar_4", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Pillar", "position": [24, -4.5, 2.5], "scale": [0.8, 0.8, 5], "triangles": 100, "solid": true}, {"id": "roof_slab", "type": "static_mesh", "mesh": "/Game/Meshes/SM_Roof", "position": [0, 1, 5.4], "scale": [60, 16, 0.4], "triangles": 100, "solid": false}, {"id": "safety_line", "type": "prop", "mesh": "/Game/Meshes/SM_Line", "position": [0, 4.6, 0.02], "scale": [60, 0.5, 0.04], "triangles": 20, "solid": false}, {"id": "bench_01", "type": "prop", "mesh": "/Game/Meshes/SM_Bench", "position": [-8, -3, 0.45], "scale": [3, 0.7, 0.9], "triangles": 200, "solid": true}, {"id": "bench_02", "type": "prop", "mesh": "/Game/Meshes/SM_Bench", "position": [8, -3, 0.45], "scale": [3, 0.7, 0.9], "triangles": 200, "solid": true}, {"id": "hanging_sign_01", "type": "prop", "mesh": "/Game/Meshes/SM_Sign", "position": [-12, 2, 3.6], "scale": [4, 0.15, 0.8], "triangles": 100, "solid": false}, {"id": "hanging_sign_02", "type": "prop", "mesh": "/Game/Meshes/SM_Sign", "position": [12, 2, 3.6], "scale": [4, 0.15, 0.8], "triangles": 100, "solid": false}], "lights": [{"id": "sun_main", "type": "directional", "intensity": 3.0, "rotation": [-45, 30, 0]}, {"id": "platform_fill_01", "type": "point", "position": [-15, 0, 4.5], "intensity": 800, "dynamic": true}, {"id": "platform_fill_02", "type": "point", "position": [15, 0, 4.5], "intensity": 800, "dynamic": true}], "npcs": [{"id": "passenger_a", "archetype": "commuter", "spawn": [-10, 3, 0], "patrol": [[-10, 3, 0], [-4, 4.5, 0], [-4, 3, 0]]}, {"id": "passenger_b", "archetype": "commuter", "spawn": [12, 2, 0], "patrol": [[12, 2, 0], [4, 4.5, 0], [4, 2, 0]]}, {"id": "staff_a", "archetype": "station_staff", "spawn": [0, -3, 0], "patrol": [[0, -3, 0], [0, 4, 0]]}], "quests": [{"id": "reach_platform", "title": "到达站台", "depends_on": [], "objective": {"kind": "reach_zone", "zone": [0, 0, 0], "radius": 20}}, {"id": "wait_train", "title": "等待列车进站", "depends_on": ["reach_platform"], "objective": {"kind": "vehicle_arrived", "vehicle_ref": "train_01"}}, {"id": "board_train", "title": "上车", "depends_on": ["wait_train"], "objective": {"kind": "enter_vehicle", "vehicle_ref": "train_01"}}]};
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', {antialias:true});
+if (!gl) document.getElementById('quest').textContent = '浏览器不支持 WebGL2';
+
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight;
+  gl.viewport(0,0,canvas.width,canvas.height); }
+addEventListener('resize', resize); resize();
+
+/* ---------- 着色器：方向光 + 半球光 + 高光 + 雾 + 程序纹理 ---------- */
+const VS = `#version 300 es
+layout(location=0) in vec3 pos; layout(location=1) in vec3 nor;
+uniform mat4 mvp; uniform mat4 model;
+out vec3 vNor; out vec3 vWorld; out vec3 vLocal;
+void main(){ vec4 w = model * vec4(pos,1.0); vWorld = w.xyz; vLocal = pos;
+  vNor = mat3(model) * nor; gl_Position = mvp * vec4(pos,1.0); }`;
+const FS = `#version 300 es
+precision highp float;
+in vec3 vNor; in vec3 vWorld; in vec3 vLocal;
+uniform vec3 color; uniform vec3 camPos; uniform int pattern;
+out vec4 frag;
+void main(){
+  vec3 base = color;
+  if (pattern == 1) { // 地砖
+    float c = mod(floor(vWorld.x/1.5) + floor(vWorld.z/1.5), 2.0);
+    base *= 0.92 + 0.08 * c;
+  } else if (pattern == 2) { // 列车车窗带
+    float win = step(0.12, vLocal.y) * step(vLocal.y, 0.42)
+              * step(0.25, fract(vLocal.x * 14.0));
+    base = mix(base, vec3(0.05,0.09,0.14), win * step(0.4, abs(vLocal.z)));
+    base = mix(base, vec3(0.85,0.15,0.2), step(vLocal.y,-0.18)*step(-0.34,vLocal.y)*step(0.4,abs(vLocal.z)));
+  } else if (pattern == 3) { // 指示牌
+    base = mix(base, vec3(0.1,0.35,0.75), step(0.1, fract(vLocal.x*3.0)));
+  }
+  vec3 N = normalize(vNor);
+  vec3 L = normalize(vec3(0.45, 0.8, 0.35));
+  float diff = max(dot(N, L), 0.0);
+  vec3 hemi = mix(vec3(0.32,0.3,0.28), vec3(0.55,0.62,0.72), N.y*0.5+0.5);
+  vec3 V = normalize(camPos - vWorld);
+  float spec = pow(max(dot(reflect(-L,N), V), 0.0), 42.0) * 0.35;
+  vec3 col = base * (hemi + diff * vec3(1.05,1.0,0.92)) + spec;
+  float fog = smoothstep(55.0, 190.0, length(camPos - vWorld));
+  col = mix(col, vec3(0.62,0.7,0.8), fog);
+  frag = vec4(pow(col, vec3(0.92)), 1.0);
+}`;
+function shader(type, src){ const s = gl.createShader(type);
+  gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+    console.error(gl.getShaderInfoLog(s));
+  return s; }
+const prog = gl.createProgram();
+gl.attachShader(prog, shader(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, shader(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const U = {};
+for (const n of ['mvp','model','color','camPos','pattern'])
+  U[n] = gl.getUniformLocation(prog, n);
+
+/* ---------- 几何：立方体 / 圆柱 ---------- */
+function makeVAO(verts, idx){
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+  return {vao, count: idx.length};
+}
+function cubeGeo(){
+  const F = [ // [法线, 四角]
+    [[0,0,1],[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],
+    [[0,0,-1],[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],
+    [[1,0,0],[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],
+    [[-1,0,0],[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],
+    [[0,1,0],[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],
+    [[0,-1,0],[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]]];
+  const v = [], idx = [];
+  F.forEach((f,i)=>{ for (let k=1;k<=4;k++) v.push(...f[k], ...f[0]);
+    const b=i*4; idx.push(b,b+1,b+2, b,b+2,b+3); });
+  return makeVAO(v, idx);
+}
+function cylGeo(seg=14){
+  const v = [], idx = [];
+  for (let i=0;i<=seg;i++){ const a=i/seg*Math.PI*2, x=Math.cos(a)*.5, z=Math.sin(a)*.5;
+    v.push(x,-.5,z, x*2,0,z*2, x,.5,z, x*2,0,z*2); }
+  for (let i=0;i<seg;i++){ const b=i*2; idx.push(b,b+1,b+2, b+1,b+3,b+2); }
+  return makeVAO(v, idx);
+}
+const CUBE = cubeGeo(), CYL = cylGeo();
+
+/* ---------- 矩阵 ---------- */
+function persp(fov, asp, n, f){ const t=1/Math.tan(fov/2);
+  return [t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)/(n-f),-1, 0,0,2*f*n/(n-f),0]; }
+function mul(a,b){ const o=new Array(16);
+  for(let c=0;c<4;c++) for(let r=0;r<4;r++)
+    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
+  return o; }
+function modelMat(p, s){ return [s[0],0,0,0, 0,s[1],0,0, 0,0,s[2],0, p[0],p[1],p[2],1]; }
+function viewMat(pos, yaw, pitch){
+  const cy=Math.cos(yaw), sy=Math.sin(yaw), cp=Math.cos(pitch), sp=Math.sin(pitch);
+  const f=[-sy*cp, sp, -cy*cp], r=[cy,0,-sy];
+  const u=[r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0]];
+  return [r[0],u[0],-f[0],0, r[1],u[1],-f[1],0, r[2],u[2],-f[2],0,
+    -(r[0]*pos[0]+r[1]*pos[1]+r[2]*pos[2]),
+    -(u[0]*pos[0]+u[1]*pos[1]+u[2]*pos[2]),
+     (f[0]*pos[0]+f[1]*pos[1]+f[2]*pos[2]), 1];
+}
+
+/* ---------- 规格 -> 场景（规格坐标: x长 y横 z高；引擎: x长 y高 z横取反） ---------- */
+const COLORS = {
+  platform_floor:[.72,.74,.76], track_bed:[.23,.23,.25], platform_edge_wall:[.82,.8,.74],
+  screen_door_01:[.45,.75,.9], screen_door_02:[.45,.75,.9], train_01:[.88,.9,.92],
+  sign_board_01:[.12,.3,.65], roof_slab:[.55,.58,.62], safety_line:[.95,.8,.15],
+};
+function actorColor(a){
+  if (COLORS[a.id]) return COLORS[a.id];
+  if (a.id.startsWith('pillar')) return [.68,.7,.72];
+  if (a.id.startsWith('bench')) return [.45,.32,.22];
+  if (a.id.startsWith('hanging_sign')) return [.12,.3,.65];
+  return [.7,.7,.7];
+}
+function patternOf(a){
+  if (a.id==='platform_floor') return 1;
+  if (a.type==='vehicle') return 2;
+  if (a.id.includes('sign')) return 3;
+  return 0;
+}
+const actors = SPEC.actors.map(a=>{
+  const s = a.scale || [1,1,1];
+  const size = a.type==='vehicle' ? [92,3.6,3] : [s[0], s[2], s[1]];
+  const pos = [a.position[0], a.type==='vehicle' ? 1.5 : a.position[2], -a.position[1]];
+  return {spec:a, pos, size, homeX:pos[0], color:actorColor(a), pattern:patternOf(a)};
+});
+const byId = Object.fromEntries(actors.map(a=>[a.spec.id,a]));
+const solids = actors.filter(a=>a.spec.solid && a.spec.type!=='vehicle'
+  && a.pos[1] < 2.2).map(a=>({minX:a.pos[0]-a.size[0]/2, maxX:a.pos[0]+a.size[0]/2,
+  minZ:a.pos[2]-a.size[2]/2, maxZ:a.pos[2]+a.size[2]/2}));
+const npcs = SPEC.npcs.map(n=>({spec:n, t:Math.random()*2,
+  color: n.archetype==='station_staff' ? [.16,.62,.56] : [.96,.63,.38]}));
+
+/* ---------- 玩家与输入 ---------- */
+const sp = SPEC.player.spawn.position;
+const player = {pos:[sp[0],1.7,-sp[1]], yaw:-Math.PI/2, pitch:0};
+const keys = {};
+addEventListener('keydown',e=>keys[e.code]=true);
+addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('click',()=>canvas.requestPointerLock());
+addEventListener('mousemove',e=>{
+  if (document.pointerLockElement!==canvas) return;
+  player.yaw -= e.movementX*.0022;
+  player.pitch = Math.max(-1.3, Math.min(1.3, player.pitch - e.movementY*.0022));
+});
+function collide(p){
+  for (const s of solids){
+    if (p[0]>s.minX-.35 && p[0]<s.maxX+.35 && p[2]>s.minZ-.35 && p[2]<s.maxZ+.35){
+      const dxl=p[0]-(s.minX-.35), dxr=(s.maxX+.35)-p[0];
+      const dzl=p[2]-(s.minZ-.35), dzr=(s.maxZ+.35)-p[2];
+      const m=Math.min(dxl,dxr,dzl,dzr);
+      if (m===dxl) p[0]=s.minX-.35; else if (m===dxr) p[0]=s.maxX+.35;
+      else if (m===dzl) p[2]=s.minZ-.35; else p[2]=s.maxZ+.35;
+    }
+  }
+  p[0]=Math.max(-29,Math.min(29,p[0])); p[2]=Math.max(-5.4,Math.min(5.2,p[2]));
+}
+
+/* ---------- 任务状态机（读规格 quests 的顺序推进演示） ---------- */
+const questEl = document.getElementById('quest');
+let stage=0, trainT=0;
+const train = byId['train_01'];
+const doors = [byId['screen_door_01'], byId['screen_door_02']].filter(Boolean);
+
+function draw(geo, pos, size, color, pattern, vp){
+  const model = modelMat(pos, size);
+  gl.uniformMatrix4fv(U.model, false, model);
+  gl.uniformMatrix4fv(U.mvp, false, mul(vp, model));
+  gl.uniform3fv(U.color, color);
+  gl.uniform1i(U.pattern, pattern);
+  gl.bindVertexArray(geo.vao);
+  gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_SHORT, 0);
+}
+
+let last = performance.now();
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt = Math.min((now-last)/1000, .05); last = now;
+
+  const speed = (keys.ShiftLeft?11:5.5)*dt;
+  const f=[-Math.sin(player.yaw),0,-Math.cos(player.yaw)];
+  const r=[-f[2],0,f[0]];
+  if (keys.KeyW){player.pos[0]+=f[0]*speed; player.pos[2]+=f[2]*speed;}
+  if (keys.KeyS){player.pos[0]-=f[0]*speed; player.pos[2]-=f[2]*speed;}
+  if (keys.KeyD){player.pos[0]+=r[0]*speed; player.pos[2]+=r[2]*speed;}
+  if (keys.KeyA){player.pos[0]-=r[0]*speed; player.pos[2]-=r[2]*speed;}
+  collide(player.pos);
+
+  if (stage===0 && Math.abs(player.pos[0])<20){
+    stage=1; questEl.textContent='任务：等待列车进站…'; }
+  if (stage===1 && train){
+    trainT += dt/9;
+    const k=Math.min(trainT,1), ease=1-Math.pow(1-k,3);
+    train.pos[0] = -95 + 95*ease;
+    if (k>=1){ stage=2; questEl.textContent='任务：屏蔽门开启，上车！'; }
+  }
+  if (stage===2) doors.forEach((d,i)=>{
+    const target = d.homeX + (i?1.7:-1.7);
+    d.pos[0] += (target-d.pos[0])*Math.min(dt*2.2,1);
+  });
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(.62,.7,.8,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const vp = mul(persp(1.22, canvas.width/canvas.height, .1, 400),
+                 viewMat(player.pos, player.yaw, player.pitch));
+  gl.uniform3fv(U.camPos, player.pos);
+  for (const a of actors) draw(CUBE, a.pos, a.size, a.color, a.pattern, vp);
+  for (const n of npcs){
+    const pts=n.spec.patrol; if (pts.length<2) continue;
+    n.t += dt*.13;
+    const i=Math.floor(n.t)%pts.length, j=(i+1)%pts.length, k=n.t-Math.floor(n.t);
+    const x=pts[i][0]+(pts[j][0]-pts[i][0])*k;
+    const z=-(pts[i][1]+(pts[j][1]-pts[i][1])*k);
+    const bob=Math.abs(Math.sin(now*.006+n.t*9))*.05;
+    draw(CYL,[x,.82+bob,z],[.64,1.1,.64],n.color,0,vp);          // 身体
+    draw(CYL,[x,1.58+bob,z],[.42,.42,.42],[.92,.76,.62],0,vp);    // 头
+  }
+}
+requestAnimationFrame(frame);
+</script></body></html>

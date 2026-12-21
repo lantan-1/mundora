@@ -1,0 +1,189 @@
+# 创意　让一座停在第十三响的海港复苏。玩家可用任意顺序校准东西两钟。
+# 同一个 GLB 被实例化三次。槽 0 铜框，1 铁骨，2 珐琅，3 刻度，4 指针，5 晶芯。
+spec 2
+title 潮钟港
+chapter 第十三响
+brief 按 E 校准东西两钟，敲响第十三声
+seed 19731
+world isles 95 0.14 -1.15
+islet 0 -7 21 23 0 0.17 0
+islet 0 33 17 16 0.1 0.18 0
+islet -35 18 10 13 1.4 0.24 14
+islet 41 21 13 16 1.6 0.22 -8
+islet -22 48 8 12 1.4 0.18 10
+islet 30 55 9 9 0.3 0.22 2
+sky dusk
+light -138 24 0.006 0.89
+weather 0.16
+density 0.36
+spawn 0 -17 0
+camera 5.46 -2.8 56
+shot tideRise 3 sinusoidal -4 -13 4.1 0 4.9 7.3 53 3 -16 7.6 0 5.7 9.4 60
+player 6.1 8.2 165 32
+reach 15
+colors 61FBEB B23E32
+asset clock assets/tideclock.glb
+texture scales assets/tideclock.glb#0
+material brass E6A652 0.32 0.67 0.04
+material ink 182844 0.53 0.28 0
+material westGlaze F76B35 0.30 0.31 0.24 scales
+material eastGlaze 20D4C6 0.30 0.31 0.21 scales
+material blueGlaze 3666CB 0.31 0.35 0.22 scales
+material pearl FFF2C6 0.31 0.14 0.23
+material ember FF6824 0.21 0.24 2.15
+material foam 42FFE4 0.25 0.11 1.84
+material sunbeam FFD268 0.31 0.18 2.75
+material sleep 234672 0.32 0.37 0.18
+material stone E1CDA6 0.68 0.09 0
+material red 98372D 0.47 0.16 0
+material navy 313C58 0.63 0.22 0
+material robin 137386 0.47 0.17 0
+# 三座潮钟。齿轮与指针围绕 GLB 原生骨轴运动。
+part high clock brass 0 5 =0.48 15.2 2.9 15.2 0 none
+slot high 1 ink
+slot high 2 blueGlaze
+slot high 3 sunbeam
+slot high 4 pearl
+slot high 5 sleep
+track high.Wheel roll loop linear 0:0 13:-360
+track high.Hand roll once cubic 0:27 0.26:19 2.25:366 2.68:360
+track high.Gem roll loop linear 0:0 6:360
+track high z once cubic 0:0 0.8:0.5 2.6:5.3 3.0:5
+part lowWest clock brass -8.7 -2.1 =1.16 5.6 1.07 5.6 -17 none
+slot lowWest 1 ink
+slot lowWest 2 westGlaze
+slot lowWest 3 ember
+slot lowWest 4 pearl
+slot lowWest 5 sleep
+track lowWest.Wheel roll loop linear 0:0 9:360
+track lowWest.Hand roll once cubic 0:-118 0.23:-124 1.96:4 2.3:0
+track lowWest z pingpong cubic 0:0 2:0.36
+part lowEast clock brass 8.7 -2.1 =1.16 5.6 1.07 5.6 17 none
+slot lowEast 1 ink
+slot lowEast 2 eastGlaze
+slot lowEast 3 foam
+slot lowEast 4 pearl
+slot lowEast 5 sleep
+track lowEast.Wheel roll loop linear 0:0 9:-360
+track lowEast.Hand roll once cubic 0:121 0.23:127 1.96:-4 2.3:0
+track lowEast z pingpong cubic 0:0 2:0.36
+# 外港、海门与引水台
+part pierW disc navy -8.7 -2.1 -0.14 4 4 0.77 0 round
+part capW disc brass -8.7 -2.1 0.62 4.3 4.3 0.22 0 none
+part pierE disc navy 8.7 -2.1 -0.14 4 4 0.77 0 round
+part capE disc brass 8.7 -2.1 0.62 4.3 4.3 0.22 0 none
+part plinth disc navy 0 -3.5 -0.13 5.6 5.6 0.29 0 box
+part band disc brass 0 -3.5 0.14 5.3 5.3 0.08 0 none
+part mosaic disc stone 0 -3.5 0.212 4.9 4.9 0.04 0 none
+part archway arch stone 0 8.1 -0.56 11.8 3 12.1 0 none
+part lock gate navy 0 7.6 -0.8 7.6 1 7.5 0 gate
+part causeway bridge stone 0 16 =-0.45 6.4 19 0.61 0 box
+part seawallW wall stone -9.8 8 -0.8 12 2 3.2 0 box
+part seawallE wall stone 9.8 8 -0.8 12 2 3.2 0 box
+part navW tower stone -13 6 -0.48 5 5 13 18 round
+part navE tower stone 13 6 -0.48 5 5 13 -18 round
+part roofW spire robin -13 6 =10.6 4.2 4.2 9 15 none
+part roofE spire red 13 6 =10.6 4.2 4.2 9 15 none
+part craneW banner red -5.9 -0.3 0 1.2 1.1 6.6 -23 none
+part craneE banner robin 5.9 -0.3 0 1.2 1.1 6.6 23 none
+part flagW banner red -6.75 -12.1 0 1.2 1.1 5.6 -18 none
+part flagE banner robin 6.75 -12.1 0 1.2 1.1 5.6 18 none
+part lampW brazier brass -2.6 -13.1 0 1.06 1.06 1.49 0 none
+part lampE brazier brass 2.6 -13.1 0 1.06 1.06 1.49 0 none
+part dockW sail red -20 -8 =-1.4 4.4 11 14 43 none
+track dockW z pingpong cubic 0:-0.14 1.96:0.23
+track dockW roll pingpong cubic 0:-2 2.3:3
+part dockE sail stone 20 -8 =-1.4 4.4 11 14 -43 none
+track dockE z pingpong cubic 0:0.23 1.96:-0.14
+track dockE roll pingpong cubic 0:3 2.3:-2
+part mastW sail stone -11 18 =-1.28 5 11 12 30 none
+part mastE sail red 14 21 =-1.28 5 13 14 -24 none
+part lighthouseW spire stone -35 18 -0.8 7 7 29 5 none
+part lighthouseE spire stone 41 21 -0.8 8 8 27 -5 none
+part keeper temple stone 0 43 -0.4 13 9 14 0 none
+part beacon ring brass 0 39 =0.3 8.8 1.65 8.8 0 none
+part altarW obelisk navy -6 33 -0.2 1.9 1.9 7.4 5 round
+part altarE obelisk navy 6 33 -0.2 1.9 1.9 7.4 -5 round
+part shelterW house stone -9.7 31 -0.6 6.8 7.5 8.4 35 round
+part shelterE house stone 9.7 31 -0.6 6.8 7.5 8.4 -35 round
+part palmW palm 26775D -7.6 -12.6 0 6 6 8.1 -24 none
+part palmE palm 3E934F 8.2 -12.9 0 6.3 6.3 8.6 11 none
+part palmW2 palm 509150 -11 -9 0 6.9 6.9 10.4 27 none
+part palmE2 palm 237464 11.8 -8.5 0 6.7 6.7 9.1 28 none
+path 4 0 -24 0 -13 0 -3 0 9 0 23 0 39
+path 2.6 -13 -4 -8.7 -5 -5 -6 0 -4.4 5 -6 8.7 -5 13 -4
+path 2.3 -9 31 -5 33 0 32 5 33 9 31
+scatter grass 0 -9 14 180 0.6
+scatter flower -4.9 -15.5 2.7 82 0.61
+scatter flower 4.9 -15.5 2.7 82 0.61
+scatter rock -13 0 4 15 1.25
+scatter rock 13 0 4 15 1.25
+scatter palm -33 20 8 14 7.4
+scatter palm 40 19 8 14 7.6
+scatter palm 1 39 10.7 12 6.7
+scatter ruin 30 55 8.9 11 5
+scatter ruin -22 48 7.5 9 4.6
+# 每座小钟独立点亮。联合条件只触发一次。
+node west relay -8 -5.4 1.7 朱砂潮钟
+node east relay 8 -5.4 1.7 青瓷潮钟
+enemy keeperW drone -4.5 0 110 2.6 9 20 西岸巡卫
+enemy keeperE drone 4.5 0 110 2.6 9 20 东岸巡卫
+node strike relay 0 -3.5 1.8 第十三响
+timer chime 3
+node harbor camp 0 22.8 1.65 守港人的营火
+enemy giant boss 0 33 660 2.7 23 20 逆潮者
+node dawn exit 0 39 1.9 归港灯塔
+dormant keeperW
+dormant keeperE
+dormant strike
+dormant chime
+dormant harbor
+dormant giant
+dormant dawn
+on start guide west
+on west play lowWest
+on west paint lowWest 5 ember
+on west sound 5
+on west guide east
+on west task 去东边，按 E 校准青瓷潮钟
+on east play lowEast
+on east paint lowEast 5 foam
+on east sound 5
+on east guide west
+on east task 去西边，按 E 校准朱砂潮钟
+on west+east task 按住 J 射击，击退两名巡卫
+on west+east checkpoint
+on west+east enable keeperW
+on west+east enable keeperE
+on west+east guide keeperW
+on west+east say 守港人 听见齿轮声了吗？巡卫也醒了。
+on keeperW guide keeperE
+on keeperE guide keeperW
+on keeperW+keeperE task 回到引水台，按 E 敲响第十三声
+on keeperW+keeperE enable strike
+on keeperW+keeperE guide strike
+on keeperW+keeperE say 守港人 双钟同调。来引水台，敲响第十三声。
+on strike task 第十三响  ·  沉睡的海门
+on strike shot tideRise
+on strike play high
+on strike paint high 5 sunbeam
+on strike paint high 3 foam
+on strike sound 8
+on strike enable chime
+on strike message 海门正在升起
+on chime task 穿过海门，到对岸按 E 点燃营火
+on chime open lock
+on chime enable harbor
+on chime guide harbor
+on chime say 守港人 旧海图上没有这条路。过桥后，去点燃营火。
+on harbor task 击败逆潮者，用 Q 避开地面的预警圈
+on harbor enable giant
+on harbor guide giant
+on harbor say 逆潮者 只要潮水不退，最后一艘船就永远不会离港。
+on giant task 步入灯塔的金环，点亮归航的路
+on giant enable dawn
+on giant guide dawn
+on giant paint high 2 eastGlaze
+on giant say 守港人 灯亮了。多年以前出发的人，终于能看见回家的路了。
+on dawn+giant+chime win
+route west east keeperW keeperE strike chime harbor giant dawn

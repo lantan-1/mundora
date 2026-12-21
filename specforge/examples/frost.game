@@ -1,0 +1,146 @@
+# 第三章：通过营地事件启动战斗。敌人只在相应波次开始后进入模拟。
+spec 2
+title 穹海旅人
+chapter 白夜王庭
+brief 点亮烽火，熬过三轮围攻
+seed 9285
+world frost 73 0.56 -2.5
+sky night
+light -16 21 0.012 1.31
+weather 0.48
+density 0.49
+spawn 0 -36 0
+camera 5.45 4.2 60
+colors 67E3FF D32F23
+player 6.2 8.2 180 29
+reach 15
+material snow B4CBDB 0.7 0.16 0
+material granite 4C5A73 0.87 0.08 0
+material pewter 54768E 0.32 0.58 0
+material silk 832838 0.92 0.04 0
+material amber FF7621 0.52 0.11 2.3
+material ice 4ECAD8 0.21 0.34 0.4
+# 远景王庭
+part citadel tower snow 0 45 -1.1 14 13 42 0 none
+part hall temple granite 0 37 -1.1 29 19 15 0 none
+part keep_l spire snow -15 38 -0.9 8 8 31 0 none
+part keep_r spire snow 15 38 -0.9 8 8 31 0 none
+part needle_l spire granite -22 34 -1.3 8 7 19 0 none
+part needle_r spire granite 22 34 -1.1 8 7 19 0 none
+part moon ring pewter 0 34 8 31 4 31 0 none
+track moon z pingpong cubic 0:-1.2 11:1.6
+part tower_west tower snow -30 15 -1.6 7 7 21 0 none
+part tower_east tower snow 30 15 -1.6 7 7 21 0 none
+part wall_l wall granite -22 24 -1.1 36.8 2.6 7.9 0 box
+part wall_r wall granite 22 24 -1.1 36.8 2.6 7.9 0 box
+part portal arch snow 0 24 -0.5 11.3 3.5 11 0 none
+part lock gate granite 0 24 -1.7 7.3 1.0 8.5 0 gate
+part flag1 banner silk -4.2 22 -0.1 1.6 0.3 7.6 0 none
+part flag2 banner silk 2.9 22 -0.1 1.6 0.3 7.6 0 none
+part beacon_l brazier amber -3.7 19 0 1.4 1.4 2.3 0 none
+part beacon_r brazier amber 3.7 19 0 1.4 1.4 2.3 0 none
+path 4.4 0 -41 0 -30 -2 -25 0 -18 0 -7 0 4 2 10 0 17 0 29
+path 2.4 -16 0 -12 -9 -5 -14 5 -14 12 -9 16 0 14 9 9 15 -8 15 -14 9 -16 0
+path 2.1 -21 0 -9 -3 0 -7 10 -3 21 0
+# 拱门、冻土和边界哨火
+part front_l ruin granite -4.9 -28 -0.41 1.5 1.5 5.6 0 box
+part front_r ruin granite 4.9 -28 -0.41 1.5 1.5 5.6 0 box
+part tree_l pine 324D4F -7.9 -29 0 4 4 13 0 none
+part tree_r pine 29434A 8.1 -27 0 4 4 11 0 none
+part bank_l rock granite -7.4 -32 -0.6 6.3 5.7 2.6 17 round
+part bank_r rock granite 7 -30 -0.7 6.3 5.7 2.7 12 round
+part fire_l brazier amber -2.65 -30 0 1.3 1.3 2 0 none
+part fire_r brazier amber 2.65 -30 0 1.3 1.3 2 0 none
+part column_l obelisk granite -7.3 -18 -0.8 3 3 11 0 round
+part column_r obelisk granite 7.3 -18 -0.8 3 3 11 0 round
+part flag3 banner silk -6.3 -18 0 1.65 0.3 7.6 0 none
+part flag4 banner silk 4.65 -18 0 1.65 0.3 7.6 0 none
+part brazier_l brazier amber -4 -20 0 1.15 1.15 2 0 none
+part brazier_r brazier amber 4 -20 0 1.15 1.15 2 0 none
+part arena disc granite 0 0 -0.11 14 14 0.18 0 box
+part corner1 ruin snow -9 -8 -0.5 2.3 2.3 4.6 14 box
+part corner2 ruin snow 9 -8 -0.5 2.3 2.3 4.6 -17 box
+part corner3 ruin snow 9 8 -0.5 2.3 2.3 6.7 14 box
+part corner4 ruin snow -9 8 -0.5 2.3 2.3 6.7 -17 box
+part sentinel1 shrine granite 18 0 -0.5 3 3 7 -90 box
+part sentinel2 shrine granite -18 0 -0.5 3 3 7 90 box
+part torch1 brazier amber 12 2.5 0 1.2 1.2 2.2 0 none
+part torch2 brazier amber -12 2.5 0 1.2 1.2 2.2 0 none
+part gem_l crystal ice -3.9 -35 -0.1 0.91 1.6 2.3 0 none
+part gem_r crystal ice 3.9 -33 -0.1 1.3 1.6 2.8 0 none
+scatter pine -28 -12 16 42 10
+scatter pine 28 -12 16 40 10
+scatter pine -33 13 17 27 12
+scatter pine 33 13 17 29 12
+scatter pine -15 -38 11 16 9
+scatter pine 15 -38 11 16 10
+scatter crystal -12 -26 7 18 2.5
+scatter crystal 12 -26 7 15 2.4
+scatter rock -23 -10 11 23 3.5
+scatter rock 23 -10 11 20 3.6
+scatter house -40 27 10 16 6.6
+scatter house 40 27 10 16 6.6
+# 战斗波次
+node ember relic 0 -24 1.45 余烬
+node fire camp 0 -7 2.3 王庭烽火
+node heal1 heal -12 -1.2 1.5 西侧药泉
+node heal2 heal 12 -1.2 1.5 东侧药泉
+enemy first warden -6 2.5 320 4.9 20 33 碎冰者
+enemy second warden 7 4 345 5.45 22 33 碎冰者
+enemy archer drone 1 11 235 4.2 19 33 雪鸮
+timer return 3
+enemy ash drone -13 9 265 3.9 20 42 余烬之翼
+enemy shell drone 13 10 260 4.4 20 42 冰霜之翼
+enemy axe warden 2 -14 385 5.8 31 42 禁卫
+enemy spear warden -4 14 315 5.7 24 42 禁卫
+node rest camp 0 3 2.25 余火
+enemy king boss 0 17 1300 4 38 48 长夜之王
+node end exit 0 29.5 2.2 通向黎明的门
+dormant fire
+dormant first
+dormant second
+dormant archer
+dormant return
+dormant ash
+dormant shell
+dormant spear
+dormant axe
+dormant rest
+dormant king
+dormant end
+on start guide ember
+on ember enable fire
+on ember guide fire
+on ember say 灯灵 在烽火旁按 E 就会迎来围攻。石柱可以挡下远处的攻击。
+on fire enable first
+on fire enable second
+on fire enable archer
+on fire guide first
+on fire message 第一轮    ·    双刃与雪鸮
+on first guide second
+on first+second guide archer
+on first+second+archer enable return
+on first+second+archer heal 38
+on first+second+archer say 灯灵 剑和光束都能蓄能。共鸣充满后按 F，击退近敌并恢复生命。
+on return enable ash
+on return enable shell
+on return enable axe
+on return enable spear
+on return guide axe
+on return message 第二轮    ·    侧翼来袭
+on axe guide ash
+on axe+ash guide shell
+on axe+ash+shell guide spear
+on axe+ash+shell+spear enable rest
+on axe+ash+shell+spear guide rest
+on axe+ash+shell+spear message 靠近余火按 E 休整，准备最后一战
+on rest enable king
+on rest guide king
+on rest message 第三轮    ·    长夜之王
+on rest say 灯灵 它的光环会向脚下投下红圈。等小圈收紧，按 Q 横向闪开。
+on king open lock
+on king enable end
+on king guide end
+on king say 灯灵 海风。快走，这一夜终于过去了。
+on king+end win
+route ember fire first second archer return axe ash shell spear rest king end

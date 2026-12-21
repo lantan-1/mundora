@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>SpecForge</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a1c26;color:#f4ecd5;overflow:hidden;font:16px "Microsoft YaHei",sans-serif;touch-action:none;user-select:none}
+body{display:grid;place-items:center}canvas#game{display:block;width:min(100vw,177.7778vh);height:min(100vh,56.25vw);outline:none}
+#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 45% 60%,#153847,#091722 72%);padding:10vw;z-index:5}
+#loading[hidden]{display:none}#loading b{display:block;letter-spacing:.35em;color:#ebce8b;font-size:clamp(16px,3vw,38px);font-weight:500}#status{margin-top:20px;opacity:.9;letter-spacing:.1em;max-width:90vw;overflow-wrap:anywhere;white-space:pre-wrap}
+button{font-family:inherit;color:#fff6dd;background:#0c2639ca;border:1px solid #ffdd9090;outline:none;padding:.58em .88em;cursor:pointer;border-radius:3px;box-shadow:0 1px 6px #0003}
+button:active,.pressed{background:#226958dd}#pad{display:none;position:fixed;inset:0;pointer-events:none}#pad button,#stick{pointer-events:auto;touch-action:none}
+@media(pointer:coarse){#pad{display:block}}#tools{position:absolute;right:2%;top:14%;display:flex;gap:.35em}#actions{position:absolute;right:3.5%;bottom:17%;display:flex;gap:.4em;align-items:end}
+#actions button{width:4.7em;height:3.4em;padding:0;border-radius:1.7em}#stick{position:absolute;left:6vw;bottom:17%;width:22vmin;height:22vmin;border-radius:50%;background:#18334675;border:1px solid #fff7;display:grid;place-items:center}
+#knob{background:#f7e6b89a;width:40%;height:40%;border-radius:50%}@media(orientation:portrait){#tools{top:5%}#actions{bottom:8%;font-size:13px}#stick{bottom:15%}}
+</style>
+<body>
+<canvas id="game" tabindex="0" aria-label="第三人称动作冒险，WASD 移动，按 F1 查看帮助"></canvas>
+<div id="loading"><b>SPEC FORGE</b><div id="status" role="status">正在加载世界</div></div>
+<div id="pad"><div id="tools"><button data-command="1">暂停</button><button data-command="2">演示</button><button data-command="4">重试</button><button data-command="64">继续</button><button data-command="16">声音</button></div>
+<div id="stick"><div id="knob"></div></div><div id="actions"><button data-button="16">跳跃</button><button data-button="32">闪避</button><button data-button="128">交互</button><button data-button="8192">斩击</button><button data-button="16384">共鸣</button><button data-button="64">射击</button></div></div>
+<script>
+"use strict";
+const SHADERS=@@SHADERS@@,GAME="@@GAME@@",MODULE="@@MODULE@@";
+const $=id=>document.getElementById(id),canvas=$('game');
+function binary(s){let decoded=atob(s),bytes=new Uint8Array(decoded.length);for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);return bytes}
+function fail(error){$('loading').hidden=false;$('status').textContent=String(error).slice(0,1500)}
+window.addEventListener('error',e=>fail(e.message));
+window.addEventListener('unhandledrejection',e=>fail(e.reason));
+
+function renderer(m){
+ const gl=canvas.getContext("webgl2",{alpha:false,antialias:false,depth:false,powerPreference:"high-performance",preserveDrawingBuffer:false});
+ if(!gl)throw Error("此浏览器没有启用 WebGL 2。请开启硬件加速，或使用支持 WebGL 2 的浏览器。");
+ const q=i=>m.query(i)>>>0,bytes=(k,n)=>new Uint8Array(m.memory.buffer,q(k),n),string=k=>new TextDecoder().decode(bytes(k,q(k+1)));
+ const check=name=>{const e=gl.getError();if(e!==gl.NO_ERROR)throw Error(name+" · WebGL "+e.toString(16));};
+ function program([vs,fs],i){
+  const p=gl.createProgram();
+  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
+   const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+   if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error("着色器 "+i+" · "+gl.getShaderInfoLog(sh));
+   gl.attachShader(p,sh);gl.deleteShader(sh);
+  }
+  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);const loc=name=>gl.getUniformLocation(p,name);
+  ["u_noise","u_shadow","u_textures","u_image","u_depth","u_font"].forEach((s,k)=>{const u=loc(s);if(u!==null)gl.uniform1i(u,k)});
+  let n=0;for(let j=0;j<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);j++){let a=gl.getActiveUniform(p,j);if(a.name.startsWith("u_d["))n=a.size}
+  const vp=loc("u_vp"),light=loc("u_light"),d=loc("u_d[0]");
+  return u=>{gl.useProgram(p);if(vp!==null)gl.uniformMatrix4fv(vp,false,u,0,16);if(light!==null)gl.uniformMatrix4fv(light,false,u,16,16);if(n&&d!==null)gl.uniform4fv(d,u,32,4*n)};
+ }
+ const prog=SHADERS.map(program);
+ const A=gl.ARRAY_BUFFER,E=gl.ELEMENT_ARRAY_BUFFER,T=gl.TEXTURE_2D,L=gl.TEXTURE_2D_ARRAY,F=gl.FRAMEBUFFER,U=gl.UNSIGNED_BYTE,UI=gl.UNSIGNED_INT,MIP=gl.LINEAR_MIPMAP_LINEAR;
+ function batch(hud){
+  const vao=gl.createVertexArray(),vb=gl.createBuffer(),ib=gl.createBuffer();
+  gl.bindVertexArray(vao);gl.bindBuffer(A,vb);gl.bindBuffer(E,ib);
+  const attrs=hud?[[2,0],[2,8],[4,16,true]]:[[3,0],[3,12],[2,24],[4,32,true],[4,36,true]];
+  attrs.forEach(([n,off,norm],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,norm?U:gl.FLOAT,!!norm,hud?20:40,off)});
+  let count=0;
+  return {update(k,usage){
+   gl.bindVertexArray(vao);gl.bindBuffer(A,vb);gl.bufferData(A,bytes(k,q(k+1)*(hud?20:40)),usage);count=q(k+1);
+   if(!hud){gl.bindBuffer(E,ib);count=q(k+3);gl.bufferData(E,bytes(k+2,count*4),usage)}
+  },draw(){if(!count)return;gl.bindVertexArray(vao);if(hud)gl.drawArrays(gl.TRIANGLES,0,count);else gl.drawElements(gl.TRIANGLES,count,UI,0)}}
+ }
+ const world=batch(false),actors=batch(false),hud=batch(true);
+ const tex=Array.from({length:6},()=>gl.createTexture()),fbos=[gl.createFramebuffer(),gl.createFramebuffer()];
+ function use(i,on=true){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(i===2?L:T,on?tex[i]:null)}
+ function parameters(i,filter,repeat=false){
+  const t=i===2?L:T;use(i);gl.texParameteri(t,gl.TEXTURE_MIN_FILTER,filter);gl.texParameteri(t,gl.TEXTURE_MAG_FILTER,filter===gl.NEAREST?filter:gl.LINEAR);
+  gl.texParameteri(t,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(t,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);
+ }
+ function image(i,w,h,depth,filter,data=null){
+  parameters(i,filter,i===0);
+  gl.texImage2D(T,0,depth?gl.DEPTH_COMPONENT24:gl.RGBA8,w,h,0,depth?gl.DEPTH_COMPONENT:gl.RGBA,depth?UI:U,data);
+  if(filter===MIP)gl.generateMipmap(T);
+ }
+ function attach(index,color,depth){
+  gl.bindFramebuffer(F,fbos[index]);
+  if(color)gl.framebufferTexture2D(F,gl.COLOR_ATTACHMENT0,T,tex[color],0);else{gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE)}
+  gl.framebufferTexture2D(F,gl.DEPTH_ATTACHMENT,T,tex[depth],0);
+  if(gl.checkFramebufferStatus(F)!==gl.FRAMEBUFFER_COMPLETE)throw Error("此设备不能创建阴影或颜色缓冲区。");
+  gl.bindFramebuffer(F,null);
+ }
+ const shadow=2048;
+ image(1,shadow,shadow,true,gl.LINEAR);
+ gl.texParameteri(T,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.texParameteri(T,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);attach(0,0,1);
+ image(0,256,256,false,MIP,bytes(12,256*256*4));
+ gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,1);
+ function upload(){
+  world.update(1,gl.STATIC_DRAW);m.release_static();
+  document.title=string(16);canvas.setAttribute("aria-label",document.title+" · WASD 移动，按 F1 查看帮助");
+  const atlas=document.createElement("canvas");atlas.width=atlas.height=2048;let ctx=atlas.getContext("2d",{alpha:false});
+  ctx.fillStyle="#000";ctx.fillRect(0,0,2048,2048);ctx.font='600 46px "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif';ctx.fillStyle="#fff";ctx.textBaseline="middle";ctx.textAlign="center";
+  Array.from(string(13)).forEach((c,i)=>ctx.fillText(c,32+i%32*64,34+(i>>5)*64,62));
+  parameters(5,MIP);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texImage2D(T,0,gl.RGBA8,gl.RGBA,U,atlas);gl.generateMipmap(T);
+  parameters(2,MIP,true);let n=q(15);gl.texImage3D(L,0,gl.RGBA8,512,512,Math.max(1,n),0,gl.RGBA,U,null);
+  for(let i=0;i<n;i++)gl.texSubImage3D(L,0,0,0,i,512,512,1,gl.RGBA,U,bytes(32+i,512*512*4));
+  gl.generateMipmap(L);check("上传网格与材质");
+ }
+ let w=0,h=0,serial=0,frames=0;
+ function full(){gl.bindVertexArray(null);gl.drawArrays(gl.TRIANGLES,0,3)}
+ function draw(width,height){
+  if(serial!==q(0)){upload();serial=q(0)}
+  if(w!==width||h!==height){
+   canvas.width=w=width;canvas.height=h=height;
+   image(3,w,h,false,MIP);image(4,w,h,true,gl.NEAREST);attach(1,3,4);
+  }
+  const u=new Float32Array(m.memory.buffer,q(9),128);actors.update(5,gl.STREAM_DRAW);hud.update(10,gl.STREAM_DRAW);
+  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);use(1,false);gl.bindFramebuffer(F,fbos[0]);gl.viewport(0,0,shadow,shadow);gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.3,1.45);prog[0](u);world.draw();actors.draw();gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.bindFramebuffer(F,fbos[1]);use(1);use(3,false);use(4,false);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST);prog[1](u);full();gl.enable(gl.DEPTH_TEST);prog[2](u);world.draw();actors.draw();
+  gl.bindFramebuffer(F,null);use(4);use(3);gl.generateMipmap(T);gl.disable(gl.DEPTH_TEST);prog[3](u);full();
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);prog[4](u);hud.draw();gl.disable(gl.BLEND);
+  if(frames++<4||(frames%120===0))check("绘制");
+ }
+ check("初始化");return draw;
+}
+
+async function launch(){
+ const m=(await WebAssembly.instantiate(binary(MODULE),{})).instance.exports;
+ if(m.specforge_abi_3_8?.()!==0x30008)throw Error("游戏运行时版本不匹配，请重新构建。");
+ const q=k=>m.query(k)>>>0, view=(p,n)=>new Uint8Array(m.memory.buffer,p,n);
+ function put(b){let dst=m.reserve(b.length);if(!dst)throw Error("游戏数据超过内存限制");view(dst,b.length).set(b)}
+ function check(ok){if(!ok)throw Error(new TextDecoder().decode(view(q(90),q(91))))}
+ put(binary(GAME));check(m.start(0));$('status').textContent="正在准备光影和地形";
+ const draw=renderer(m),legacy="SpecForge-3-"+q(22).toString(16),slot="SpecForge-4-"+q(22).toString(16)+"-"+q(30).toString(16);
+ let commands=0,dx=0,dy=0,held=0,pressed=0,joystick=0,touch=0,drag=null,prev=0,scale=1,slow=0;
+ let ctx=null,until=0;
+ function listen(){
+  if(!ctx&&window.AudioContext){try{ctx=new AudioContext({sampleRate:24000,latencyHint:"interactive"})}catch{}}
+  if(ctx&&ctx.state==="suspended")ctx.resume().catch(()=>{});
+ }
+ function music(){
+  if(!ctx||ctx.state!=="running")return;
+  const now=ctx.currentTime;until=Math.max(until,now+.004);
+  while(until<now+.082){
+   const n=1024,ptr=m.mix(n),samples=new Int16Array(m.memory.buffer,ptr,n);
+   const note=ctx.createBuffer(1,n,24000),channel=note.getChannelData(0);
+   for(let i=0;i<n;i++)channel[i]=samples[i]/32768;
+   const source=ctx.createBufferSource();source.buffer=note;source.connect(ctx.destination);source.start(until);until+=n/24000;
+  }
+ }
+ function save(){
+  if(!q(24))return;
+  try{let b=view(q(23),q(24)),s="";for(let n=0;n<b.length;n+=4096)s+=String.fromCharCode(...b.subarray(n,n+4096));localStorage.setItem(slot,btoa(s))}catch{}
+  m.saved();
+ }
+ function restore(){
+  let data=new Uint8Array(1);
+  try{
+   const value=localStorage.getItem(slot)??localStorage.getItem(legacy);
+   if(value&&value.length<=1152040)data=binary(value);
+  }catch{}
+  put(data);m.restore()
+ }
+ const keys={KeyW:1,KeyS:2,KeyA:4,KeyD:8,Space:16,KeyQ:32,KeyJ:64,KeyK:8192,KeyF:16384,KeyE:128,ShiftLeft:256,ShiftRight:256,ArrowLeft:512,ArrowRight:1024,ArrowUp:2048,ArrowDown:4096};
+ const controls={Escape:1,F1:1,KeyP:2,KeyR:4,KeyT:8,KeyM:16,KeyH:32,Enter:64,KeyL:256,Backspace:512};
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;let code=e.code;if(!keys[code]&&!controls[code])return;e.preventDefault();if(e.repeat)return;listen();
+  if(keys[code]){held|=keys[code];pressed|=keys[code]}else commands|=controls[code]});
+ addEventListener('keyup',e=>{held&=~(keys[e.code]||0)});
+ function blur(){held=pressed=touch=joystick=dx=dy=0;drag=null;commands=128;prev=0;$('knob').style.transform="";if(ctx&&ctx.state==="running")ctx.suspend().catch(()=>{});}
+ addEventListener("blur",blur);document.addEventListener("visibilitychange",()=>{if(document.hidden)blur()});
+ canvas.addEventListener("contextmenu",e=>e.preventDefault());
+ canvas.addEventListener("pointerdown",e=>{listen();canvas.focus();canvas.setPointerCapture(e.pointerId);
+  if(e.pointerType==="touch"||e.button===2)drag={x:e.clientX,y:e.clientY,id:e.pointerId};
+  else if(e.button===0){held|=64;pressed|=64;}
+ });
+ canvas.addEventListener("pointermove",e=>{if(drag&&drag.id===e.pointerId){
+  const k=1440/Math.max(500,canvas.clientWidth);dx+=38*(e.clientX-drag.x)*k;dy+=32*(e.clientY-drag.y)*k;drag.x=e.clientX;drag.y=e.clientY;
+ }});
+ for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,e=>{if(drag&&drag.id===e.pointerId)drag=null;if(e.button===0||event!=="pointerup")held&=~64});
+ canvas.addEventListener("wheel",e=>{e.preventDefault();dy+=Math.sign(e.deltaY)*375},{passive:false});
+ for(const el of document.querySelectorAll("#pad button")){
+  const bits=Number(el.dataset.button||0),cmd=Number(el.dataset.command||0);
+  el.addEventListener("pointerdown",e=>{e.preventDefault();listen();el.setPointerCapture(e.pointerId);commands|=cmd;touch|=bits;pressed|=bits;el.classList.add("pressed")});
+  el.addEventListener("lostpointercapture",()=>{touch&=~bits;el.classList.remove("pressed")});
+ }
+ const stick=$("stick");function moveStick(e){const box=stick.getBoundingClientRect(),x=(e.clientX-box.left)/box.width*2-1,y=(e.clientY-box.top)/box.height*2-1,k=1/Math.max(1,Math.hypot(x,y));
+  joystick=(x<-.34?4:x>.34?8:0)|(y<-.34?1:y>.34?2:0)|(Math.hypot(x,y)>.89?256:0);$("knob").style.transform='translate('+x*k*70+'%,'+y*k*70+'%)'}
+ stick.addEventListener("pointerdown",e=>{listen();stick.setPointerCapture(e.pointerId);moveStick(e)});
+ stick.addEventListener("pointermove",e=>{if(stick.hasPointerCapture(e.pointerId))moveStick(e)});
+ stick.addEventListener("lostpointercapture",()=>{joystick=0;$("knob").style.transform=""});
+ canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();blur();fail("图形设备暂停，请刷新页面后按 L 恢复已保存的检查点。")});
+ function loop(now){
+  const dt=prev?Math.min(.2,(now-prev)*.001):0;prev=now;
+  if(dt>.038&&dt<.19)slow++;else slow=Math.max(0,slow-1);
+  if(slow>28&&scale>.63){scale*=.85;slow=0}
+  let w=Math.round(Math.max(480,Math.min(1600,canvas.clientWidth*(devicePixelRatio||1))*scale)/16)*16,h=w*9/16;
+  if(commands&256)restore();
+  check(m.frame(dt,held|pressed|touch|joystick,Math.round(dx),Math.round(dy),commands,w,h));
+  commands=dx=dy=pressed=0;save();draw(w,h);music();$('loading').hidden=true;
+  requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+}
+launch().catch(fail);
+</script></body></html>

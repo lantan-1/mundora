@@ -1,0 +1,448 @@
+{
+  "name": "SpecForge",
+  "version": 2,
+  "language": "UTF-8，每行一条指令，空白分词，整行 # 注释。首条非注释必须严格为 spec 2。仅显示文本允许含空格。",
+  "coordinate_system": {
+    "distance": "m",
+    "angle": "deg",
+    "up": "+Z",
+    "forward": "+Y",
+    "yaw_positive": "toward +X",
+    "part_origin": "底部中心，z 相对地形",
+    "simulation_hz": 60
+  },
+  "required": [
+    "spec 2",
+    "title TEXT",
+    "spawn X Y YAW",
+    "on OBJECT[+OBJECT...] win"
+  ],
+  "id": "^[A-Za-z][A-Za-z0-9_-]{0,39}$（全部声明共用命名空间，start 为保留词）",
+  "rgb": "RRGGBB",
+  "globals": [
+    "title TEXT[1..24]",
+    "chapter TEXT[1..42]",
+    "brief TEXT[1..46]",
+    "seed UINT32",
+    "world meadow|desert|frost|isles RADIUS[12..180] RELIEF[0..4] SEA[-40..5]",
+    "sky day|dawn|dusk|night",
+    "light YAW ELEVATION[6..85] FOG[0.001..0.08] EXPOSURE[0.2..3]",
+    "weather STRENGTH[0..1]",
+    "density VEGETATION[0..1.5]",
+    "spawn X Y YAW",
+    "player SPEED[1..14] JUMP[0..16] HP[1..2000] DAMAGE[0..1000]",
+    "camera ARM[1.5..16] DOWN[-24..74] FOV[33..90]",
+    "colors ENERGY_RGB CLOTH_RGB",
+    "limit SECONDS[1..3600]",
+    "stage FLOOR_Z[-40..180] FLOOR_RGB",
+    "reach SHOT_RANGE[3..45]"
+  ],
+  "resources": [
+    "asset ID PATH",
+    "texture ID PATH",
+    "material ID RGB ROUGHNESS[0.04..1] METALNESS[0..1] EMISSION[0..8] [TEXTURE_ID]",
+    "slot PART_ID INDEX[0..255] MATERIAL_OR_RGB"
+  ],
+  "resource_paths": "先声明后使用。以文件所在目录为基准，ue/ 对应 UE 根目录的 Engine/Content，project/ 对应 --project 根目录的 Content。正斜线分隔，禁止绝对路径、空白和父目录。内嵌图片写成 assets/model.glb#0。asset 支持 OBJ、GLB 2.0、部分未烘焙 UE 静态或骨骼网格。texture 支持 PNG、JPEG、BMP 和部分 Texture2D。",
+  "objects": [
+    "part ID SHAPE_OR_ASSET MATERIAL_OR_RGB X Y Z WIDTH DEPTH HEIGHT YAW none|box|round|ramp|gate",
+    "path WIDTH[0.25..16] X1 Y1 X2 Y2 ...",
+    "scatter STYLE X Y RADIUS[0.1..300] COUNT[1..1500] SCALE[0.04..20]",
+    "node ID KIND X Y RADIUS[0.3..45] [TEXT]",
+    "enemy ID drone|warden|boss X Y HP[1..15000] SPEED[0..10] DAMAGE[0..1000] SIGHT[1..90] [TEXT]",
+    "timer ID SECONDS[0.016..3600]",
+    "islet X Y RAD_X[2..220] RAD_Y[2..220] Z[-20..30] BEACH[0.02..0.86] YAW",
+    "uepart ID UE_ASSET MATERIAL_OR_RGB X_CM Y_CM Z_CM PITCH YAW ROLL SX SY SZ",
+    "ueframe ID UE_ASSET MATERIAL_OR_RGB X_CM Y_CM Z_CM XX XY XZ YX YY YZ ZX ZY ZZ",
+    "track PART[.BONE] x|y|z|pitch|roll|yaw loop|once|pingpong linear|step|cubic 0:VALUE SEC:VALUE[:ARRIVE:LEAVE[:ARRIVE_WEIGHT:LEAVE_WEIGHT]] ...",
+    "shot ID SECONDS[0.1..30] BLEND EYE_X EYE_Y EYE_Z AT_X AT_Y AT_Z FOV[10..125] [END_EYE_X END_EYE_Y END_EYE_Z END_AT_X END_AT_Y END_AT_Z END_FOV]",
+    "spline ID open|closed linear|cubic X1 Y1 Z1 X2 Y2 Z2 ...",
+    "travel PART_ID SPLINE_ID SECONDS[1/60..3600] once|loop|pingpong BLEND fixed|face",
+    "railshot ID SECONDS[0.1..30] BLEND EYE_SPLINE (AIM_SPLINE | AT_X AT_Y AT_Z) FOV[10..125] [END_FOV]"
+  ],
+  "shapes": [
+    "box",
+    "sphere",
+    "pillar",
+    "cone",
+    "ramp",
+    "rock",
+    "pine",
+    "cypress",
+    "tree",
+    "arch",
+    "spire",
+    "ring",
+    "ruin",
+    "tower",
+    "banner",
+    "lantern",
+    "bridge",
+    "obelisk",
+    "shrine",
+    "wall",
+    "crystal",
+    "mill",
+    "house",
+    "gate",
+    "platform",
+    "disc",
+    "collider",
+    "temple",
+    "palm",
+    "brazier",
+    "sail"
+  ],
+  "scatter": [
+    "rock",
+    "pine",
+    "tree",
+    "ruin",
+    "cypress",
+    "crystal",
+    "grass",
+    "flower",
+    "obelisk",
+    "house",
+    "palm",
+    "temple"
+  ],
+  "nodes": {
+    "relic": "靠近拾取",
+    "relay": "范围内按 E 激活",
+    "exit": "在范围内时条件成立，离开后复位",
+    "crystal": "射击激活",
+    "hazard": "地面伤害区",
+    "camp": "E 激活，恢复生命并存档",
+    "pad": "接触弹跳",
+    "zone": "进入触发",
+    "heal": "拾取治疗"
+  },
+  "rules": [
+    "dormant ID",
+    "on start EFFECT",
+    "on ID[+ID...] EFFECT",
+    "route ID [ID ...]"
+  ],
+  "effects": [
+    "open GATE_ID",
+    "play PART_ID",
+    "paint PART_ID INDEX[0..255] MATERIAL_OR_RGB",
+    "shot SHOT_ID",
+    "task TEXT[1..46]",
+    "enable ID",
+    "disable ID",
+    "guide ID",
+    "teleport ID",
+    "sound 1..9",
+    "score 0..100000",
+    "heal 0..10000",
+    "message TEXT[1..40]",
+    "checkpoint",
+    "win",
+    "lose",
+    "say SPEAKER[1..12] TEXT[1..56]"
+  ],
+  "semantics": [
+    "规则按声明顺序单次触发。+ 表示所有条件同时满足。不能在 start 时结束。",
+    "休眠对象由 enable 激活。角色首个输入开始计时。",
+    "route 可选，最多 128 个目标。自动驾驶只发玩家输入，限 36000 个模拟帧，无路线标为未验证。",
+    "check 验证规则和路线。check 文件 --assets 可在内存中检查导入、归档和回放。cook 输出数据包。build 生成实拍预览和离线网页，Windows 版还生成原生玩家。--strict 要求每章有真实可胜利的输入路线。",
+    "每项 on 效果只触发一次，胜负出现后停止处理。on start 不能直接结束。guide 只改变目标提示。say 的说话人不能含空格。",
+    "timer 从激活时刻计时，可配合 dormant 和 enable。角色靠近 relay 或 camp 时按 E 交互。",
+    "坐标 X 和 Y 在正负 2048 米内。交互对象与出生点必须位于 world 圆形边界内。",
+    "task 更新当前任务短句，未设置时显示 brief。shot 使用世界坐标，固定机位或在两个关键帧之间插值，时长四舍五入为整帧。镜头仅改变呈现，移动、转向或攻击会立即接管。游戏和计时不会暂停。",
+    "镜头两端和中途都要保留至少 0.01 米水平视线，视场角为垂直角度。启动镜头的事件在当帧生效，连续触发时最后一个镜头生效。"
+  ],
+  "limits": {
+    "spec_bytes": 262144,
+    "items": 256,
+    "parts": 1024,
+    "assets": 64,
+    "textures": 8,
+    "paths": 96,
+    "total_scatter": 4500,
+    "late_directives": 512,
+    "chapters": 24,
+    "tracks": 256,
+    "animated_vertex_instances": 300000,
+    "islets": 48,
+    "triangles_after_instancing": 1500000,
+    "asset_bytes": 67108864,
+    "chapter_bytes": 100663296,
+    "campaign_bytes": 167772160,
+    "texture_edge": 8192,
+    "route_targets": 128,
+    "verification_ticks": 36000,
+    "shots": 64
+  },
+  "campaign": {
+    "header": "journey 1",
+    "lines": "chapter 相对路径.game",
+    "max": 24
+  },
+  "agent": {
+    "command": "specforge agent game.sfp [chapter]",
+    "transport": "UTF-8 stdin 命令或单行 JSON，stdout 先返回 ready，随后每条命令对应一行 JSON。quit 或 EOF 结束。每行至多 4096 字节。",
+    "commands": [
+      "help",
+      "state",
+      "inspect",
+      "visibility TARGET_PART [WIDTH HEIGHT]",
+      "step 30 W+shift",
+      "step 1 J 15 0",
+      "wait 10",
+      "path id",
+      "goto id 1200",
+      "snapshot new.png",
+      "events",
+      "replay 60",
+      "retry",
+      "reset",
+      "quit",
+      "chapter 2",
+      "run 36000",
+      "events 10"
+    ],
+    "protocol": 2,
+    "id": "可选字符串（不超过 128 字节）或 u32。合法 id 在成功和错误响应都返回。",
+    "json_commands": {
+      "help": {},
+      "state": {},
+      "inspect": {},
+      "visibility": {
+        "target": "whale",
+        "width": 960,
+        "height": 540
+      },
+      "events": {
+        "from": 0
+      },
+      "chapter": {
+        "chapter": 1
+      },
+      "step": {
+        "frames": 30,
+        "keys": [
+          "W",
+          "shift"
+        ],
+        "yaw": 15,
+        "pitch": 0,
+        "dry_run": true
+      },
+      "input": {
+        "frames": 1,
+        "buttons": 1,
+        "dx": 0,
+        "dy": 0
+      },
+      "wait": {
+        "frames": 30
+      },
+      "path": {
+        "target": "sun"
+      },
+      "goto": {
+        "target": "sun",
+        "max_frames": 1200
+      },
+      "run": {
+        "max_frames": 36000
+      },
+      "replay": {
+        "tick": 0
+      },
+      "retry": {},
+      "reset": {},
+      "snapshot": {
+        "path": "frame.png",
+        "width": 1280,
+        "height": 720,
+        "clean": true
+      },
+      "quit": {}
+    },
+    "semantics": [
+      "每个 JSON 对象必须有 cmd。json_commands 给出其余字段示例。step、input、wait、goto 和 run 可加 dry_run=true，返回预测结果并恢复当前状态。",
+      "step 等待 1..3600 帧，keys 可以是 W+shift 或字符串数组。yaw 和 pitch 为首帧一次性角度增量，范围 ±180 度。input 按 inputs.jsonl 的 buttons / dx / dy 每帧重放，最多 36000 帧。",
+      "goto 最多 3600 帧，默认 1800。run 按 route 驾驶，最多 36000 帧。replay 从头回放到第 tick 帧。章号从 1 开始，chapter 将整章重置。",
+      "visibility 查询当前摄像机到指定部件参考姿势中心的静态三角形视线，不推进模拟。宽高可选，默认 1600×900，范围同 snapshot。返回 visibility.position、eye、shot、viewport、screen_px、distance、in_frame、occluded、visible 和 hit。屏幕原点在左上方，机后或贴近相机时 screen_px 为 null。visible 要求画面内且未被静态几何阻挡。",
+      "hit 为 null 或含 triangle、hit_distance、blocker_kind、blocker 和 blocker_line。distance 和 hit_distance 分别为到目标中心与到最近阻挡者的距离，单位米。忽略目标自身、动态遮挡和材质透明度，中心叠加路径和局部刚体轨道，不随骨骼变形。",
+      "inspect 返回相对角度、目标距离、门、路线与实体。visible 代表当前已激活且视线未被碰撞体遮挡，不表示位于屏幕内。events.from 使用此前响应中的 event_cursor，回退后从 0 开始。",
+      "snapshot 生成新 PNG，可指定 320×180 到 4096×4096 的尺寸。避免覆盖已有路径。",
+      "inspect.parts 返回有动画、材质槽覆盖或换材质规则的部件。cued=true 且 play_tick=null 表示等待触发。tracks 是当前各轴的采样值，slot_overrides 返回已覆盖槽的实际材质。",
+      "task 是当前任务。inspect.camera 包含机位、朝向、视场角和当前分镜的起始帧、长度、已用帧数。",
+      "inspect.parts[].tracks[] 包含 curve、weighted、bone、axis、value。weighted 代表轨道至少有一段使用了显式切线权重。",
+      "有 travel 的部件返回 travel.spline、progress、length_m、origin、yaw_deg。origin 和 yaw_deg 是叠加局部轨道之前的位姿。轨道镜头返回 eye_spline、aim_spline、length_m 和 target。"
+    ],
+    "key_bits": {
+      "W": 1,
+      "S": 2,
+      "A": 4,
+      "D": 8,
+      "space": 16,
+      "Q": 32,
+      "J": 64,
+      "E": 128,
+      "shift": 256,
+      "left": 512,
+      "right": 1024,
+      "up": 2048,
+      "down": 4096,
+      "K": 8192,
+      "F": 16384
+    }
+  },
+  "sample": [
+    "spec 2",
+    "title 晨光",
+    "spawn 0 -8 0",
+    "node sun relic 0 0 1.5 日轮",
+    "node end exit 0 9 2 终点",
+    "dormant end",
+    "on sun enable end",
+    "on sun+end win",
+    "route sun end"
+  ],
+  "material_slots": {
+    "mapping": "OBJ 按首次出现有效面的 usemtl 名称编号。GLB 使用图元的 material 编号。UE 静态网格使用 PolygonGroupIndex，骨骼网格使用每节的 MaterialIndex。未分组时为 0。以 model 或 mesh 的 used_slots、skeleton 的 mesh.used_slots 为准，保留稀疏槽号。",
+    "override": "先声明 part、uepart 或 ueframe 再写 slot。只改变这个实例，其余分区保留原材质。每个槽每个实例仅可覆盖一次。",
+    "verification": "check 只核对语法和声明。用 check --assets、cook 或 build 核对实际网格槽和骨骼。"
+  },
+  "geometry": [
+    "part 的 Z 默认相对地面，=2.5 表示绝对高度 2.5 米。每轴长度为 0.01 到 300 米。角度绝对值不超过 3600 度。",
+    "uepart 和 ueframe 只允许 .uasset 资源，保留 UE 厘米、枢轴和轴约定，碰撞需另设 collider。",
+    "stage 平台与 islet 岛屿互斥。bridge 配 box 时自动生成侧边栏杆。path 使用 2 到 64 个坐标点。"
+  ],
+  "animation": [
+    "目标 part 必须先声明且碰撞为 none。骨名区分大小写。每个目标的每条轴只能有一条轨道。",
+    "每条轨道 2 到 128 个关键帧，从第 0 秒起严格递增，最大 3600 秒。位移以模型本地轴计算，角度为度。cubic 斜率按秒计。",
+    "GLB 骨架和权重可以导入。内嵌动画不自动播放，使用 track 明确指定。",
+    "未被 play 规则引用的轨道自动播放。on 条件 play 部件名 让该部件及其骨骼保持第一帧，条件满足时从 0 秒开始播放。后续不同规则可以重新启动，时间取自每秒 60 帧的模拟时钟。",
+    "on 条件 paint 部件名 槽号 材质或颜色 更改导入模型的单个实例。按规则触发顺序覆盖，后一次生效。需要动态绘制的导入模型共用 300000 顶点实例预算。",
+    "仅 cubic 可追加两侧切线权重，格式为 秒:值:入斜率:出斜率:入权重:出权重。每侧填 auto 或 0..36000。权重是时间与数值平面内的切线手柄长度，0 表示手柄与关键点重合。auto 使用默认三分之一跨度切线。省略两侧权重时沿用普通 cubic。交叉手柄出现多解时取最大的有效曲线参数。",
+    "示例 track dial yaw once cubic 0:0:0:0:auto:0.1 1:100:0:0:0.6:auto。该部件转至 100 度，前半秒转过大半。"
+  ],
+  "examples": {
+    "check": "specforge check scene.game --assets --strict",
+    "build": "specforge build scene.game out --strict --size 1280x720",
+    "agent": "specforge agent out/game.sfp",
+    "verify": "specforge verify out/game.sfp --strict",
+    "render": "specforge render out/game.sfp shot.png 1 0 --clean --size 960x540",
+    "build_linux_native": "specforge build scene.game linux-game --strict --native",
+    "record": "specforge record out/game.sfp film 1 --fps 24 --size 960x540 --hold 96 --mp4 --resume"
+  },
+  "camera_blends": [
+    "linear",
+    "sinusoidal",
+    "cubic",
+    "hermite",
+    "quad_io",
+    "cubic_io",
+    "quart_io",
+    "quint_io",
+    "circular_in",
+    "circular_out",
+    "circular_io",
+    "exp_in",
+    "exp_out",
+    "exp_io"
+  ],
+  "ue_skeletal": {
+    "command": "specforge skeleton MODEL.uasset",
+    "layout": "未烘焙 UE5 文件版本 1004、1010、1011 的受支持自定义版本，单 LOD。probe.asset.custom_versions 返回 GUID 表，skeleton.streams 返回版本流，skin_weight_bits 为 8 或 16，limits.soft_vertex_bytes 为 124 或 136。最多 1024 节、256 槽、512 根骨骼、300000 顶点、400000 三角形。仅允许空衣料映射，禁用节和衣料绑定会拒绝。",
+    "sections": "sections 保留每节完整字段。新增 section_summary 是稳定的 AI 摘要，逐节提供 material_index、triangles、vertices、bone_map_count、skin_weight_bits、original_section 和 source_settings_applied。base_index 以单个索引为单位。节内骨号通过 bone_map 映射到参考骨架。多个分块可共用原始节号和材质槽。source_settings_applied 指示是否按 OriginalDataSectionIndex 同步设置。",
+    "section_summary_contract": {
+      "ordered": true,
+      "correspondence": "section_summary[i] 对应 sections[i]，不替换或省略 sections",
+      "fields": [
+        {"name": "section", "type": "integer", "minimum": 0},
+        {"name": "material_index", "type": "integer", "minimum": 0},
+        {"name": "triangles", "type": "integer", "minimum": 0},
+        {"name": "vertices", "type": "integer", "minimum": 0},
+        {"name": "bone_map_count", "type": "integer", "minimum": 0},
+        {"name": "skin_weight_bits", "type": "integer", "enum": [8, 16]},
+        {"name": "original_section", "type": "integer", "minimum": 0},
+        {"name": "source_settings_applied", "type": "boolean"}
+      ]
+    },
+    "limitations": "投影、光追与重算切线开关目前只报告元数据。已覆盖单节、三节 SKM_Offroad、1010 控制器和 1011 骨架模板，同源分块另用合成包验证。官方独立资产仅供本地验收，交付前复核来源。"
+  },
+  "ue_material": {
+    "command": "specforge material MATERIAL.uasset",
+    "scope": "只读取 Material 或 MaterialInstanceConstant 的直接参数、实例覆盖和编辑器表达式节点清单",
+    "report": "graph_node_count 与 graph_nodes 只描述包内节点类别。computed_graph=false 表示没有执行完整材质求值。unresolved 和 fallback_channels 必须保留，复杂表达式不能伪造成常量或纹理。",
+    "limitations": "支持直接颜色、标量、纹理和实例参数。通道遮罩、非零输出索引、父材质求值和复杂连接显式回退。该报告用于 AI 解释和人工选择替代材质，不代表最终 shader 或硬件渲染结果。"
+  },
+  "workflow": {
+    "preflight": "specforge doctor --render",
+    "browser_probe": "python3 tests/browser_probe.py 仅验证本机 Chromium 的 WebGL 2 探针，不代表成品页面验收。",
+    "ue_preflight": "specforge doctor --render --ue UE_ROOT",
+    "ue_import": "可选 --ue 核对 Linux x64 glibc 或 Win64 的官方 Oodle 2.9.10 哈希和解压接口。ue_import 为 null 表示未请求，E_CODEC 表示不可用。无压缩资源和游戏运行时无需此组件。import-map --strict 拒绝跳过组件和未映射的材质覆盖，只生成独立可玩的静态场景子集，不执行蓝图。非严格 map-to-text 报告的 override_fallback_details 按地图出现顺序给出 component、part、slot、asset 和 reason，供 AI 定位回退；严格错误会带出第一项。",
+    "build": "build 要求输出目录尚不存在。Linux 默认生成单文件 WebGL 2 网页，--native 同时添加 SDL2 玩家 Voyager。Windows 默认附原生玩家。--strict 要求每章有能获胜的输入回放。",
+    "outputs": [
+      "game.sfp",
+      "play.html",
+      "preview.png",
+      "report.json",
+      "events.jsonl",
+      "inputs.jsonl",
+      "LICENSE.txt"
+    ],
+    "agent": "specforge agent GAME.sfp [CHAPTER]",
+    "occlusion": {
+      "command": "specforge occlusion GAME.sfp CHAPTER TARGET_PART [FROM TO STEP] [--shot SHOT_ID] [--size WIDTHxHEIGHT]",
+      "build": "specforge build SPEC NEW_DIRECTORY --strict --occlusion TARGET_PART [--shot SHOT_ID]",
+      "sampling": "默认 0 至回放末帧，间隔 15 帧，包含端点。严格构建间隔固定为 1。默认采样每章所有播放中的 shot 和 railshot。--shot 只选指定分镜。",
+      "report": "检查 checked=true 且 blocked_samples=0。blocked_ranges 按连续采样、分镜起点和阻挡者分组，blocked 列出每一帧的最近命中。skipped_non_shot 为跟随视角，skipped_other_shot 为其他分镜。offscreen_samples 仅报告离开画面的采样数。",
+      "errors": "严格构建中每章都要存在目标和选定分镜。E_REFERENCE 表示缺失引用，E_NO_SHOT 表示无有效采样，E_OCCLUSION 给出章节、目标、首段阻挡范围和阻挡者行号。失败不发布目录。"
+    },
+    "record": {
+      "command": "specforge record GAME.sfp NEW_DIRECTORY [CHAPTER] [--from TICK] [--to TICK] [--hold TICKS] [--fps FPS] [--size WIDTHxHEIGHT] [--clean] [--mp4] [--resume]",
+      "defaults": {
+        "chapter": 1,
+        "from": 0,
+        "to": "end",
+        "hold": 0,
+        "fps": 24,
+        "size": [
+          960,
+          540
+        ],
+        "clean": false,
+        "mp4": false,
+        "resume": false
+      },
+      "limits": {
+        "fps": [
+          1,
+          60
+        ],
+        "hold": [
+          0,
+          600
+        ],
+        "min_size": [
+          320,
+          180
+        ],
+        "max_size": [
+          4096,
+          4096
+        ],
+        "max_cache_bytes": 4000000000
+      },
+      "clock": "章节从 1 开始。起止帧均包含在内，模拟每秒 60 帧。--hold 停留时长以模拟帧计。输出帧数为 ceil((to-from+hold)*fps/60)+1。声音为 24 kHz 单声道。",
+      "outputs": "默认输出 PNG 序列、audio.wav、frames.jsonl、report.json。--mp4 要求偶数尺寸以及 PATH 中有可用的 ffmpeg、libx264 和 AAC，保留无损 first.png 和 last.png。",
+      "resume": "首次运行加 --resume。中断后用同一编译器、游戏包、设备、输出路径和参数重试。仅复用通过输入摘要与像素校验的帧，重建音轨和编码。成功发布后清理同级的 .目录名.sfrec。"
+    }
+  },
+  "splines": [
+    "spline 声明绝对世界坐标的控制点，单位为米，每个分量在 ±2048 内。开放路径 2 到 64 点，闭合路径至少 3 点。相邻点相距至少 0.01 米，闭合路径不重复首点。",
+    "linear 直线连接，cubic 使用三次 Hermite 曲线与自动切线。按距离采样，每段用 10 步构建重参数化表。缓动 BLEND 取自 camera_blends，linear 表示近似匀速。",
+    "先定义部件与路径。travel 给无碰撞的装饰部件增加世界位移，起点对应部件的放置位置。fixed 保持原朝向，face 用水平切线决定朝向并叠加原偏航角。局部 track 动画在路径变换之后应用。用 on 条件 play 启动或重启运动。",
+    "railshot 使用绝对机位样条和另一个瞄准样条或固定目标，两条路径以相同进度独立按弧长取样。保持机位与目标的水平间距大于 0.1 米。用 on 条件 shot 启动，玩家输入可接管。用 visibility、occlusion 或 build --strict --occlusion 检查静态中心视线，另用 render 看构图和动态遮挡。",
+    "每章最多 64 条样条，256 个 travel，shot 和 railshot 合计最多 64 个镜头。"
+  ]
+}

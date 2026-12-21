@@ -1,0 +1,170 @@
+# 原创海岛叙事关卡。风笛唤醒星鲸，跟随鲸歌重开海上的航路。
+spec 2
+title 星鲸归航
+chapter 失落的天港
+brief 靠近引航台，按 E 吹响风笛
+seed 920173
+world isles 122 0.14 -1.15
+islet 0 -19 20 21 0 0.15 0
+islet 0 31 20 21 0.05 0.17 0
+islet -37 5 11 12 2 0.31 11
+islet 50 11 12 9 1.5 0.29 47
+islet -30 58 14 10 2.6 0.22 24
+islet 33 60 12 10 1.3 0.11 -12
+sky dusk
+weather 0.19
+light -125 25 0.008 0.93
+density 0.26
+spawn 0 -25 0
+camera 5.6 -6 52
+player 6.4 8.4 170 34
+reach 16
+colors 63EEDA 84294D
+
+asset leviathan assets/starwhale.glb
+texture galaxy assets/starwhale.glb#0
+material starfield FFFFFF 0.38 0.12 0.21 galaxy
+material turquoise 269CA9 0.35 0.18 0.2
+material pearl FFE7CA 0.4 0.06 0.17
+material gold FDBD62 0.29 0.68 0.19
+material sleeping 62A5CA 0.38 0.08 0.33
+material starlight 81F7FF 0.23 0.08 1.64
+material midnight 101738 0.25 0 0
+material amber FFA421 0.25 0.16 0.88
+material stone EBD4AE 0.68 0.02 0.02
+material slate 25425A 0.61 0.19 0
+material flame FF8164 0.23 0.23 1.57
+material lantern FFE786 0.16 0.16 2.35
+material vermilion A73D35 0.64 0.06 0
+
+# 航线与注视点保持同一水平轨迹。机位从海堤上方移动到飞鲸侧后方。
+spline seaRoad open cubic 0 -7.5 4.6 13 -7 6 22 3 10 18 17 13 8 30 11 -3 38 8.4 -13 39 7.6
+spline gaze open cubic 0 -7.5 6.8 13 -7 8.2 22 3 12.2 18 17 15.2 8 30 13.2 -3 38 10.6 -13 39 9.8
+spline helix open cubic -3 -27 11 13 -27 15 38 -4 18 35 20 21 20 43 25 1 57 24 -13 59 15
+railshot crossing 7.016667 sinusoidal helix gaze 50 51
+part whale leviathan starfield 0 -7.5 =4.6 15.75 21.675 4.875 0 none
+slot whale 1 turquoise
+slot whale 2 pearl
+slot whale 3 gold
+slot whale 4 sleeping
+slot whale 5 midnight
+slot whale 6 amber
+travel whale seaRoad 7 once sinusoidal face
+track whale pitch once cubic 0:0:0:2:auto:0.5 1.5:9:0:0:0.5:0.5 3:2 5.2:-9 7:0
+track whale roll once cubic 0:-6 1.25:9 3.5:13 5.9:-8 7:1
+track whale z pingpong cubic 0:0 1.85:0.48
+track whale.Back pitch pingpong cubic 0:-3.5 1.4:4.5
+track whale.Peduncle pitch loop cubic 0:-2:9:9 0.89:9 2.26:-11 2.8:-2:9:9
+track whale.Fluke pitch loop cubic 0:9:11:11 0.44:13 1.93:-14 2.8:9:11:11
+track whale.Left roll pingpong cubic 0:6 1.8:-22
+track whale.Right roll pingpong cubic 0:-6 1.8:22
+track whale.LeftTip roll pingpong cubic 0:5 0.55:9 1.8:-12
+track whale.RightTip roll pingpong cubic 0:-5 0.55:-9 1.8:12
+
+# 引航台与成对的青铜导灯。
+part dais disc slate 0 -14.4 =-0.13 5.5 5.5 0.27 0 none
+part edge disc gold 0 -14.4 =0.13 5 5 0.1 0 none
+part marble disc stone 0 -14.4 =0.22 4.71 4.71 0.06 0 none
+part throat pillar gold 0 -12.65 0 0.64 0.64 1.15 0 none
+part seedlight crystal starlight 0 -12.65 =1.07 0.59 0.59 1.05 30 none
+track seedlight yaw loop linear 0:0 4:360
+part fireW brazier gold -2.35 -16.4 0 1.02 1.02 1.54 0 none
+part fireE brazier gold 2.35 -16.4 0 1.02 1.02 1.54 0 none
+part lanceW obelisk slate -9 -9 -0.5 1.78 1.78 6.9 0 round
+part lanceE obelisk slate 9 -9 -0.5 1.78 1.78 6.9 0 round
+part lightW crystal lantern -9 -9 =6.33 1.04 1.04 1.82 35 none
+part lightE crystal lantern 9 -9 =6.33 1.04 1.04 1.82 -35 none
+part flagW banner vermilion -7.6 -17.4 -0.12 1.25 1.25 4.8 -24 none
+part flagE banner turquoise 7.6 -17.4 -0.12 1.25 1.25 4.8 24 none
+part teakW tree A55426 -12.3 -19 -0.27 6.3 6.3 7.3 22 none
+part teakE tree E97925 12.3 -19 -0.27 6.3 6.3 7.3 44 none
+part groveW tree BE6235 -10.6 -25 -0.2 6.8 6.8 8.8 9 none
+part groveE tree DF8635 10.6 -25 -0.2 6.8 6.8 8.6 -3 none
+part pierW house stone -13.8 -16 -0.5 6 7.2 7.7 -12 round
+part pierE house stone 13.8 -16 -0.5 6 7.2 7.7 12 round
+part boatW sail vermilion -17 -5 =-1.4 4.4 10 12.2 36 none
+track boatW z pingpong cubic 0:0.08 2.9:-0.17
+track boatW roll pingpong cubic 0:-1.8 2.9:2.2
+part boatE sail pearl 19 -17 =-1.32 4.8 13 16 -35 none
+track boatE z pingpong cubic 0:-0.2 2.3:0.13
+track boatE roll pingpong cubic 0:2 2.3:-2.3
+
+# 横跨海峡的巡灯桥与两座灯塔。
+part jetty bridge stone 0 6.6 =-0.42 6.2 24 0.6 0 box
+part lock gate slate 0 -4.1 =-0.52 6.8 1 3.46 0 gate
+part postW pillar gold -3.57 -4.1 =-0.9 1.22 1.22 4.5 0 round
+part postE pillar gold 3.57 -4.1 =-0.9 1.22 1.22 4.5 0 round
+part towerW tower stone -9 20 -0.7 5.8 5.8 13 0 round
+part towerE tower stone 9 20 -0.7 5.8 5.8 13 0 round
+part topW spire turquoise -9 20 =10.6 3.9 3.9 8 0 none
+part topE spire vermilion 9 20 =10.6 3.9 3.9 8 0 none
+part shrine temple stone 0 46 -0.65 14 9 11.7 0 none
+part crown ring gold 0 40.8 =0.3 9.5 1.8 9.5 0 none
+part eastHouse house stone 12 33 -0.36 8 7.5 7.8 21 round
+part gateFireW brazier gold -3.6 36 0 1.4 1.4 2.2 -15 none
+part gateFireE brazier gold 3.6 36 0 1.4 1.4 2.2 15 none
+part sentinelW banner turquoise -4.2 24 -0.2 1.42 1.42 6.1 20 none
+part sentinelE banner vermilion 4.2 24 -0.2 1.42 1.42 6.1 -20 none
+part needle1 spire pearl -37 5 -0.5 8.53 8.53 30 0 none
+part needle2 spire pearl 50 11 -0.5 8.53 8.53 30 0 none
+part needle3 tower pearl -30 58 -0.5 7.8 7.8 25 0 none
+part needle4 tower pearl 33 60 -0.5 7.8 7.8 23 0 none
+path 3.9 0 -33 0 -18 0 -8 0 7 0 21 0 32 0 41
+path 1.8 -13 -16 -8 -14 0 -14 8 -14 13 -16
+path 2 -13 33 -8 30 0 29 8 30 13 33
+scatter flower 4.8 -22 3.2 84 0.61
+scatter flower -4.8 -22 3.2 84 0.61
+scatter grass 0 -20 13 140 0.67
+scatter rock -15 -6 6 12 2.6
+scatter tree -36 6 8 11 6.4
+scatter tree 50 13 8 8 5.4
+scatter ruin -30 58 8 10 6.6
+scatter ruin 33 60 7 8 5.5
+scatter tree -14 32 5.1 9 4.9
+scatter tree 15 39 6 12 6.7
+
+node horn relay 0 -14.55 1.65 引航台
+timer song 7.016667
+node chain crystal 0 -6.3 1.12 潮锁
+node bridgeHead camp 0 17.9 1.5 守望营火
+enemy sentry drone -4 24 135 2.6 11 19 灯塔斥候
+enemy titan boss 1 31 755 3.2 24 24 食光者
+node home exit 0 39.3 1.67 归航环
+dormant song
+dormant chain
+dormant bridgeHead
+dormant sentry
+dormant titan
+dormant home
+on start guide horn
+on horn checkpoint
+on horn play whale
+on horn paint whale 4 starlight
+on horn shot crossing
+on horn task 沿着鲸歌，寻找通往北岸的路
+on horn enable song
+on horn sound 8
+on horn disable horn
+on song enable chain
+on song guide chain
+on song task 按住 J 射击晶体，破除潮锁
+on song say 引航员 听，鲸歌已经越过了海峡。
+on chain open lock
+on chain enable bridgeHead
+on chain guide bridgeHead
+on chain task 过桥后按 E 点燃营火
+on chain sound 5
+on bridgeHead enable sentry
+on bridgeHead guide sentry
+on bridgeHead task 击落斥候，守住灯塔
+on sentry enable titan
+on sentry guide titan
+on sentry task 按 Q 闪避预警圈，击败食光者
+on sentry say 引航员 我来掌灯。剩下的交给你了。
+on titan enable home
+on titan guide home
+on titan paint whale 4 lantern
+on titan task 穿过金环，送星鲸归航
+on titan sound 8
+on home+titan+chain win
+route horn song chain bridgeHead sentry titan home

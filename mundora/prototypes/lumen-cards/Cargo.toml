@@ -1,0 +1,8 @@
+[package]
+name = "lumen-cards"
+version = "0.1.0"
+edition = "2021"
+description = "CPU reference for a paged diffuse surface cache over AABBs"
+license = "MIT OR Apache-2.0"
+
+[workspace]

@@ -1,0 +1,16 @@
+[package]
+name = "mesh-sdf"
+version = "0.1.0"
+edition = "2021"
+description = "Per-mesh signed distance field voxelisation + global distance field composite (CPU reference for Lumen-style tracing)"
+license = "MIT OR Apache-2.0"
+
+[lib]
+name = "mesh_sdf"
+path = "src/lib.rs"
+
+# Zero dependencies on purpose: reference implementation meant to be
+# ported to compute shaders / texture uploads, std only.
+
+[profile.release]
+debug = false

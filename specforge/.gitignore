@@ -1,0 +1,17 @@
+!*.rs
+!*.toml
+!*.game
+!*.spec
+!*.obj
+!*.glb
+!*.png
+!*.glsl
+!*.vert
+!*.frag
+!*.cjs
+!*.lock
+!*.svg
+!*.html
+!*.in
+/target/
+/dist/

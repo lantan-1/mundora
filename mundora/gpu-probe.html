@@ -1,0 +1,18 @@
+<!doctype html><body><canvas id=c width=64 height=64></canvas><div id=r>pending</div>
+<script>
+(async () => {
+  let out = [];
+  try {
+    const gl = document.getElementById('c').getContext('webgl2');
+    out.push('webgl2:' + (gl ? gl.getParameter(gl.RENDERER) : 'null'));
+  } catch(e) { out.push('webgl2 err ' + e); }
+  try {
+    if (!navigator.gpu) out.push('webgpu:missing');
+    else {
+      const a = await navigator.gpu.requestAdapter();
+      out.push('webgpu adapter:' + (a ? JSON.stringify(a.info||{}) : 'null'));
+    }
+  } catch(e) { out.push('webgpu err ' + e); }
+  document.getElementById('r').textContent = out.join(' | ');
+})();
+</script></body>
